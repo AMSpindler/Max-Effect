@@ -1,0 +1,16 @@
+../Core/Inc/FFT-implementation-in-C-reduced/algorithms/auto/fft_auto.c:175:12:fft_plan_dft_1d	39
+../Core/Inc/FFT-implementation-in-C-reduced/algorithms/auto/fft_auto.c:241:6:fft_execute	9
+../Core/Inc/FFT-implementation-in-C-reduced/algorithms/auto/fft_auto.c:287:6:fft_execute_dft	3
+../Core/Inc/FFT-implementation-in-C-reduced/algorithms/auto/fft_auto.c:305:6:fft_destroy_plan	3
+../Core/Inc/FFT-implementation-in-C-reduced/algorithms/auto/fft_auto.c:325:5:fft_auto	3
+../Core/Inc/FFT-implementation-in-C-reduced/algorithms/auto/fft_auto.c:336:10:fft_get_hardware_capabilities	2
+../Core/Inc/FFT-implementation-in-C-reduced/algorithms/auto/fft_auto.c:342:6:fft_plan_with_nthreads	1
+../Core/Inc/FFT-implementation-in-C-reduced/algorithms/auto/fft_auto.c:352:12:fft_alloc_complex	2
+../Core/Inc/FFT-implementation-in-C-reduced/algorithms/auto/fft_auto.c:364:9:fft_alloc_real	2
+../Core/Inc/FFT-implementation-in-C-reduced/algorithms/auto/fft_auto.c:376:6:fft_free	2
+../Core/Inc/FFT-implementation-in-C-reduced/algorithms/auto/fft_auto.c:386:13:fft_version	1
+../Core/Inc/FFT-implementation-in-C-reduced/algorithms/auto/fft_auto.c:391:12:fft_plan_r2c_1d	6
+../Core/Inc/FFT-implementation-in-C-reduced/algorithms/auto/fft_auto.c:405:12:fft_plan_c2r_1d	1
+../Core/Inc/FFT-implementation-in-C-reduced/algorithms/auto/fft_auto.c:411:12:fft_plan_dft_2d	1
+../Core/Inc/FFT-implementation-in-C-reduced/algorithms/auto/fft_auto.c:418:7:fft_export_wisdom_to_string	1
+../Core/Inc/FFT-implementation-in-C-reduced/algorithms/auto/fft_auto.c:423:5:fft_import_wisdom_from_string	1

@@ -1,0 +1,9 @@
+../Core/Src/lvgl-v9.6.0-lite/src/indev/lv_indev_scroll.c:578:16:find_snap_point_y	15
+../Core/Src/lvgl-v9.6.0-lite/src/indev/lv_indev_scroll.c:522:16:find_snap_point_x	15
+../Core/Src/lvgl-v9.6.0-lite/src/indev/lv_indev_scroll.c:715:13:has_more_snap_points	14
+../Core/Src/lvgl-v9.6.0-lite/src/indev/lv_indev_scroll.c:647:16:elastic_diff	15
+../Core/Src/lvgl-v9.6.0-lite/src/indev/lv_indev_scroll.c:125:6:lv_indev_scroll_throw_handler	41
+../Core/Src/lvgl-v9.6.0-lite/src/indev/lv_indev_scroll.c:237:9:lv_indev_scroll_throw_predict	6
+../Core/Src/lvgl-v9.6.0-lite/src/indev/lv_indev_scroll.c:262:6:lv_indev_scroll_get_snap_dist	1
+../Core/Src/lvgl-v9.6.0-lite/src/indev/lv_indev_scroll.c:268:12:lv_indev_find_scroll_obj	84
+../Core/Src/lvgl-v9.6.0-lite/src/indev/lv_indev_scroll.c:48:6:lv_indev_scroll_handler	43

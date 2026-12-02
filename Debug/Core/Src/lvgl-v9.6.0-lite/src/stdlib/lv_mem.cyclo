@@ -1,0 +1,9 @@
+../Core/Src/lvgl-v9.6.0-lite/src/stdlib/lv_mem.c:59:8:lv_malloc	2
+../Core/Src/lvgl-v9.6.0-lite/src/stdlib/lv_mem.c:89:8:lv_malloc_zeroed	3
+../Core/Src/lvgl-v9.6.0-lite/src/stdlib/lv_mem.c:116:8:lv_calloc	5
+../Core/Src/lvgl-v9.6.0-lite/src/stdlib/lv_mem.c:126:8:lv_zalloc	3
+../Core/Src/lvgl-v9.6.0-lite/src/stdlib/lv_mem.c:131:6:lv_free	3
+../Core/Src/lvgl-v9.6.0-lite/src/stdlib/lv_mem.c:140:8:lv_reallocf	7
+../Core/Src/lvgl-v9.6.0-lite/src/stdlib/lv_mem.c:149:8:lv_realloc	5
+../Core/Src/lvgl-v9.6.0-lite/src/stdlib/lv_mem.c:171:13:lv_mem_test	2
+../Core/Src/lvgl-v9.6.0-lite/src/stdlib/lv_mem.c:181:6:lv_mem_monitor	2

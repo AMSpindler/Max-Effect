@@ -1,0 +1,8 @@
+../Core/Src/ui.c:49:6:UI_MainMenu_Init	3
+../Core/Src/ui.c:127:6:UI_LoopMenu_Init	1
+../Core/Src/ui.c:136:6:UI_PresetsMenu_Init	1
+../Core/Src/ui.c:37:6:UI_Init	1
+../Core/Src/ui.c:146:6:UI_Menu_Scroll	7
+../Core/Src/ui.c:168:6:UI_SetScreen	6
+../Core/Src/ui.c:199:6:UI_Menu_Enter	11
+../Core/Src/ui.c:258:10:UI_GetScreen	1

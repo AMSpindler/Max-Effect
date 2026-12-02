@@ -1,0 +1,27 @@
+################################################################################
+# Automatically-generated file. Do not edit!
+# Toolchain: GNU Tools for STM32 (14.3.rel1)
+################################################################################
+
+# Add inputs and outputs from these tool invocations to the build variables 
+C_SRCS += \
+../Core/Inc/FFT-implementation-in-C-reduced/fft/fft.c 
+
+OBJS += \
+./Core/Inc/FFT-implementation-in-C-reduced/fft/fft.o 
+
+C_DEPS += \
+./Core/Inc/FFT-implementation-in-C-reduced/fft/fft.d 
+
+
+# Each subdirectory must supply rules for building sources it contributes
+Core/Inc/FFT-implementation-in-C-reduced/fft/%.o Core/Inc/FFT-implementation-in-C-reduced/fft/%.su Core/Inc/FFT-implementation-in-C-reduced/fft/%.cyclo: ../Core/Inc/FFT-implementation-in-C-reduced/fft/%.c Core/Inc/FFT-implementation-in-C-reduced/fft/subdir.mk
+	arm-none-eabi-gcc "$<" -mcpu=cortex-m7 -std=gnu11 -g3 -DDEBUG -DUSE_PWR_LDO_SUPPLY -DUSE_HAL_DRIVER -DSTM32H7A3xx -DARM_MATH_CM7 -c -I../Core/Inc -I"/Users/ewan/STM32CubeIDE/workspace_1.19.0/Max_Effect_H7_1.1/Core/Inc/FFT-implementation-in-C-reduced" -I"/Users/ewan/STM32CubeIDE/workspace_1.19.0/Max_Effect_H7_1.1/Core/Inc/UI_headers" -I"/Users/ewan/STM32CubeIDE/workspace_1.19.0/Max_Effect_H7_1.1/Core/Inc/Audio_header" -I"/Users/ewan/STM32CubeIDE/workspace_1.19.0/Max_Effect_H7_1.1/Core/Src/lvgl-v9.6.0-lite" -I../Drivers/STM32H7xx_HAL_Driver/Inc -I../Drivers/STM32H7xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32H7xx/Include -I../Drivers/CMSIS/Include -I"/Users/ewan/STM32CubeIDE/workspace_1.19.0/Max_Effect_H7_1.1/Drivers/CMSIS_DSP/Include" -I"/Users/ewan/STM32CubeIDE/workspace_1.19.0/Max_Effect_H7_1.1/Drivers/CMSIS_DSP/PrivateInclude" -O2 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"$(@:%.o=%.d)" -MT"$@" --specs=nano.specs -mfpu=fpv5-d16 -mfloat-abi=hard -mthumb -o "$@"
+
+clean: clean-Core-2f-Inc-2f-FFT-2d-implementation-2d-in-2d-C-2d-reduced-2f-fft
+
+clean-Core-2f-Inc-2f-FFT-2d-implementation-2d-in-2d-C-2d-reduced-2f-fft:
+	-$(RM) ./Core/Inc/FFT-implementation-in-C-reduced/fft/fft.cyclo ./Core/Inc/FFT-implementation-in-C-reduced/fft/fft.d ./Core/Inc/FFT-implementation-in-C-reduced/fft/fft.o ./Core/Inc/FFT-implementation-in-C-reduced/fft/fft.su
+
+.PHONY: clean-Core-2f-Inc-2f-FFT-2d-implementation-2d-in-2d-C-2d-reduced-2f-fft
+

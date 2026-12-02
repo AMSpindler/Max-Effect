@@ -1,0 +1,8 @@
+../Core/Src/lvgl-v9.6.0-lite/src/misc/lv_lru.c:305:13:lv_lru_remove_item	16	static
+../Core/Src/lvgl-v9.6.0-lite/src/misc/lv_lru.c:260:17:lv_lru_hash.isra	20	static
+../Core/Src/lvgl-v9.6.0-lite/src/misc/lv_lru.c:69:12:lv_lru_create	24	static
+../Core/Src/lvgl-v9.6.0-lite/src/misc/lv_lru.c:96:6:lv_lru_delete	24	static
+../Core/Src/lvgl-v9.6.0-lite/src/misc/lv_lru.c:183:14:lv_lru_get	24	static
+../Core/Src/lvgl-v9.6.0-lite/src/misc/lv_lru.c:206:14:lv_lru_remove	32	static
+../Core/Src/lvgl-v9.6.0-lite/src/misc/lv_lru.c:228:6:lv_lru_remove_lru_item	36	static
+../Core/Src/lvgl-v9.6.0-lite/src/misc/lv_lru.c:131:14:lv_lru_set	40	static

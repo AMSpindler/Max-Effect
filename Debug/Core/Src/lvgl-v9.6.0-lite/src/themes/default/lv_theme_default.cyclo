@@ -1,0 +1,6 @@
+../Core/Src/lvgl-v9.6.0-lite/src/themes/default/lv_theme_default.c:744:13:theme_apply	68
+../Core/Src/lvgl-v9.6.0-lite/src/themes/default/lv_theme_default.c:626:14:lv_theme_default_init	276
+../Core/Src/lvgl-v9.6.0-lite/src/themes/default/lv_theme_default.c:1252:13:resolution_change_event_cb	1
+../Core/Src/lvgl-v9.6.0-lite/src/themes/default/lv_theme_default.c:702:6:lv_theme_default_is_inited	2
+../Core/Src/lvgl-v9.6.0-lite/src/themes/default/lv_theme_default.c:709:14:lv_theme_default_get	2
+../Core/Src/lvgl-v9.6.0-lite/src/themes/default/lv_theme_default.c:718:6:lv_theme_default_deinit	4

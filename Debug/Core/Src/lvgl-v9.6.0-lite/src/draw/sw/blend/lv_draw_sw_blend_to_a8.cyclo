@@ -1,0 +1,4 @@
+../Core/Src/lvgl-v9.6.0-lite/src/draw/sw/blend/lv_draw_sw_blend_to_a8.c:574:35:argb8888_image_blend	33
+../Core/Src/lvgl-v9.6.0-lite/src/draw/sw/blend/lv_draw_sw_blend_to_a8.c:368:35:mask_only_image_blend	27
+../Core/Src/lvgl-v9.6.0-lite/src/draw/sw/blend/lv_draw_sw_blend_to_a8.c:165:28:lv_draw_sw_blend_color_to_a8	27
+../Core/Src/lvgl-v9.6.0-lite/src/draw/sw/blend/lv_draw_sw_blend_to_a8.c:240:28:lv_draw_sw_blend_image_to_a8	104

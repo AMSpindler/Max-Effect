@@ -1,0 +1,2 @@
+../Core/Src/lvgl-v9.6.0-lite/src/widgets/button/lv_button.c:62:13:lv_button_constructor	8	static
+../Core/Src/lvgl-v9.6.0-lite/src/widgets/button/lv_button.c:50:12:lv_button_create	8	static

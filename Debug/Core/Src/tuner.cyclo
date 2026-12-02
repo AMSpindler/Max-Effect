@@ -1,0 +1,7 @@
+../Core/Src/tuner.c:18:13:frequency_to_note_name	6
+../Core/Src/tuner.c:46:6:apply_window_hann	3
+../Core/Src/tuner.c:53:6:apply_window_hamming	3
+../Core/Src/tuner.c:60:6:apply_window_blackman	3
+../Core/Src/tuner.c:70:8:detect_pitch_hps	13
+../Core/Src/tuner.c:132:8:detect_pitch_autocorr	8
+../Core/Src/tuner.c:174:6:generate_musical_note	6

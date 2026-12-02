@@ -1,0 +1,7 @@
+../Core/Src/whammy.c:47:6:whammy_start	2
+../Core/Src/whammy.c:54:6:whammy_set_target	1
+../Core/Src/whammy.c:55:8:whammy_get_target	1
+../Core/Src/whammy.c:57:6:whammy_set_range	1
+../Core/Src/whammy.c:63:10:whammy_raw	1
+../Core/Src/whammy.c:64:10:whammy_position	1
+../Core/Src/whammy.c:91:6:whammy_update	33

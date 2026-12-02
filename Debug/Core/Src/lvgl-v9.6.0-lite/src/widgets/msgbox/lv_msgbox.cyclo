@@ -1,0 +1,15 @@
+../Core/Src/lvgl-v9.6.0-lite/src/widgets/msgbox/lv_msgbox.c:324:13:msgbox_size_changed_event_cb	2
+../Core/Src/lvgl-v9.6.0-lite/src/widgets/msgbox/lv_msgbox.c:311:13:msgbox_close_click_event_cb	3
+../Core/Src/lvgl-v9.6.0-lite/src/widgets/msgbox/lv_msgbox.c:104:12:lv_msgbox_create	4
+../Core/Src/lvgl-v9.6.0-lite/src/widgets/msgbox/lv_msgbox.c:140:12:lv_msgbox_add_title	5
+../Core/Src/lvgl-v9.6.0-lite/src/widgets/msgbox/lv_msgbox.c:168:12:lv_msgbox_add_header_button	5
+../Core/Src/lvgl-v9.6.0-lite/src/widgets/msgbox/lv_msgbox.c:192:12:lv_msgbox_add_text	3
+../Core/Src/lvgl-v9.6.0-lite/src/widgets/msgbox/lv_msgbox.c:206:12:lv_msgbox_add_text_fmt	3
+../Core/Src/lvgl-v9.6.0-lite/src/widgets/msgbox/lv_msgbox.c:223:12:lv_msgbox_add_footer_button	6
+../Core/Src/lvgl-v9.6.0-lite/src/widgets/msgbox/lv_msgbox.c:254:12:lv_msgbox_add_close_button	2
+../Core/Src/lvgl-v9.6.0-lite/src/widgets/msgbox/lv_msgbox.c:263:12:lv_msgbox_get_header	2
+../Core/Src/lvgl-v9.6.0-lite/src/widgets/msgbox/lv_msgbox.c:270:12:lv_msgbox_get_footer	2
+../Core/Src/lvgl-v9.6.0-lite/src/widgets/msgbox/lv_msgbox.c:277:12:lv_msgbox_get_content	2
+../Core/Src/lvgl-v9.6.0-lite/src/widgets/msgbox/lv_msgbox.c:284:12:lv_msgbox_get_title	2
+../Core/Src/lvgl-v9.6.0-lite/src/widgets/msgbox/lv_msgbox.c:291:6:lv_msgbox_close	3
+../Core/Src/lvgl-v9.6.0-lite/src/widgets/msgbox/lv_msgbox.c:299:6:lv_msgbox_close_async	3

@@ -1,0 +1,7 @@
+../Core/Src/lvgl-v9.6.0-lite/src/layouts/grid/lv_grid.c:688:16:grid_align	24	static
+../Core/Src/lvgl-v9.6.0-lite/src/layouts/grid/lv_grid.c:200:13:grid_update	152	static
+../Core/Src/lvgl-v9.6.0-lite/src/layouts/grid/lv_grid.c:146:6:lv_grid_init	0	static
+../Core/Src/lvgl-v9.6.0-lite/src/layouts/grid/lv_grid.c:153:6:lv_obj_set_grid_dsc_array	16	static
+../Core/Src/lvgl-v9.6.0-lite/src/layouts/grid/lv_grid.c:162:6:lv_obj_set_grid_align	16	static
+../Core/Src/lvgl-v9.6.0-lite/src/layouts/grid/lv_grid.c:175:6:lv_obj_set_grid_cell	32	static
+../Core/Src/lvgl-v9.6.0-lite/src/layouts/grid/lv_grid.c:191:9:lv_grid_fr	0	static

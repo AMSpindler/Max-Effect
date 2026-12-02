@@ -1,0 +1,7 @@
+../Core/Src/whammy.c:47:6:whammy_start	8	static
+../Core/Src/whammy.c:54:6:whammy_set_target	0	static
+../Core/Src/whammy.c:55:8:whammy_get_target	0	static
+../Core/Src/whammy.c:57:6:whammy_set_range	0	static
+../Core/Src/whammy.c:63:10:whammy_raw	0	static
+../Core/Src/whammy.c:64:10:whammy_position	0	static
+../Core/Src/whammy.c:91:6:whammy_update	40	static,ignoring_inline_asm

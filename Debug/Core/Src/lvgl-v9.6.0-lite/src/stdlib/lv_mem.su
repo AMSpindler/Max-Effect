@@ -1,0 +1,9 @@
+../Core/Src/lvgl-v9.6.0-lite/src/stdlib/lv_mem.c:59:8:lv_malloc	0	static
+../Core/Src/lvgl-v9.6.0-lite/src/stdlib/lv_mem.c:89:8:lv_malloc_zeroed	16	static
+../Core/Src/lvgl-v9.6.0-lite/src/stdlib/lv_mem.c:116:8:lv_calloc	16	static
+../Core/Src/lvgl-v9.6.0-lite/src/stdlib/lv_mem.c:126:8:lv_zalloc	16	static
+../Core/Src/lvgl-v9.6.0-lite/src/stdlib/lv_mem.c:131:6:lv_free	0	static
+../Core/Src/lvgl-v9.6.0-lite/src/stdlib/lv_mem.c:140:8:lv_reallocf	16	static
+../Core/Src/lvgl-v9.6.0-lite/src/stdlib/lv_mem.c:149:8:lv_realloc	8	static
+../Core/Src/lvgl-v9.6.0-lite/src/stdlib/lv_mem.c:171:13:lv_mem_test	0	static
+../Core/Src/lvgl-v9.6.0-lite/src/stdlib/lv_mem.c:181:6:lv_mem_monitor	8	static

@@ -1,0 +1,6 @@
+../Core/Inc/FFT-implementation-in-C-reduced/algorithms/dft/optimized_dft.c:29:25:create_twiddle_cache	4
+../Core/Inc/FFT-implementation-in-C-reduced/algorithms/dft/optimized_dft.c:50:6:optimized_dft_cached	12
+../Core/Inc/FFT-implementation-in-C-reduced/algorithms/dft/optimized_dft.c:80:6:optimized_dft_real	8
+../Core/Inc/FFT-implementation-in-C-reduced/algorithms/dft/optimized_dft.c:106:11:goertzel_single_bin	3
+../Core/Inc/FFT-implementation-in-C-reduced/algorithms/dft/optimized_dft.c:129:6:optimized_dft	15
+../Core/Inc/FFT-implementation-in-C-reduced/algorithms/dft/optimized_dft.c:179:6:benchmark_optimizations	11

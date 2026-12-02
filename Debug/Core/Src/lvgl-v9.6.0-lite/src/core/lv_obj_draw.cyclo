@@ -1,0 +1,15 @@
+../Core/Src/lvgl-v9.6.0-lite/src/core/lv_obj_draw.c:547:13:set_ext_draw_size_event_cb	1
+../Core/Src/lvgl-v9.6.0-lite/src/core/lv_obj_draw.c:507:21:image_apply_layer_recolor.isra	6
+../Core/Src/lvgl-v9.6.0-lite/src/core/lv_obj_draw.c:488:19:normal_apply_layer_recolor.isra	3
+../Core/Src/lvgl-v9.6.0-lite/src/core/lv_obj_draw.c:533:13:drop_shadow_init	2
+../Core/Src/lvgl-v9.6.0-lite/src/core/lv_obj_draw.c:49:6:lv_obj_init_draw_rect_dsc	27
+../Core/Src/lvgl-v9.6.0-lite/src/core/lv_obj_draw.c:174:6:lv_obj_init_draw_label_dsc	9
+../Core/Src/lvgl-v9.6.0-lite/src/core/lv_obj_draw.c:218:6:lv_obj_init_draw_image_dsc	12
+../Core/Src/lvgl-v9.6.0-lite/src/core/lv_obj_draw.c:263:6:lv_obj_init_draw_line_dsc	11
+../Core/Src/lvgl-v9.6.0-lite/src/core/lv_obj_draw.c:309:6:lv_obj_init_draw_arc_dsc	10
+../Core/Src/lvgl-v9.6.0-lite/src/core/lv_obj_draw.c:350:6:lv_obj_init_draw_blur_dsc	4
+../Core/Src/lvgl-v9.6.0-lite/src/core/lv_obj_draw.c:370:6:lv_obj_set_ext_draw_size	2
+../Core/Src/lvgl-v9.6.0-lite/src/core/lv_obj_draw.c:378:9:lv_obj_calculate_ext_draw_size	14
+../Core/Src/lvgl-v9.6.0-lite/src/core/lv_obj_draw.c:425:6:lv_obj_refresh_ext_draw_size	7
+../Core/Src/lvgl-v9.6.0-lite/src/core/lv_obj_draw.c:452:9:lv_obj_get_ext_draw_size	3
+../Core/Src/lvgl-v9.6.0-lite/src/core/lv_obj_draw.c:460:17:lv_obj_get_layer_type	3

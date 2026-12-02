@@ -1,0 +1,14 @@
+../Core/Src/lvgl-v9.6.0-lite/src/widgets/keyboard/lv_keyboard.c:491:13:lv_keyboard_update_ctrl_map	16	static
+../Core/Src/lvgl-v9.6.0-lite/src/widgets/keyboard/lv_keyboard.c:326:6:lv_keyboard_def_event_cb	24	static
+../Core/Src/lvgl-v9.6.0-lite/src/widgets/keyboard/lv_keyboard.c:457:13:lv_keyboard_constructor	16	static
+../Core/Src/lvgl-v9.6.0-lite/src/widgets/keyboard/lv_keyboard.c:225:12:lv_keyboard_create	8	static
+../Core/Src/lvgl-v9.6.0-lite/src/widgets/keyboard/lv_keyboard.c:237:6:lv_keyboard_set_textarea	16	static
+../Core/Src/lvgl-v9.6.0-lite/src/widgets/keyboard/lv_keyboard.c:259:6:lv_keyboard_set_mode	8	static
+../Core/Src/lvgl-v9.6.0-lite/src/widgets/keyboard/lv_keyboard.c:269:6:lv_keyboard_set_popovers	0	static
+../Core/Src/lvgl-v9.6.0-lite/src/widgets/keyboard/lv_keyboard.c:283:6:lv_keyboard_set_map	16	static
+../Core/Src/lvgl-v9.6.0-lite/src/widgets/keyboard/lv_keyboard.c:300:12:lv_keyboard_get_textarea	0	static
+../Core/Src/lvgl-v9.6.0-lite/src/widgets/keyboard/lv_keyboard.c:307:20:lv_keyboard_get_mode	0	static
+../Core/Src/lvgl-v9.6.0-lite/src/widgets/keyboard/lv_keyboard.c:314:6:lv_keyboard_get_popovers	0	static
+../Core/Src/lvgl-v9.6.0-lite/src/widgets/keyboard/lv_keyboard.c:432:22:lv_keyboard_get_map_array	0	static
+../Core/Src/lvgl-v9.6.0-lite/src/widgets/keyboard/lv_keyboard.c:439:10:lv_keyboard_get_selected_button	0	static
+../Core/Src/lvgl-v9.6.0-lite/src/widgets/keyboard/lv_keyboard.c:446:14:lv_keyboard_get_button_text	0	static

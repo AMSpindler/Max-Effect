@@ -1,0 +1,14 @@
+../Core/Inc/FFT-implementation-in-C-reduced/utils/../include/fft_common.h:168:23:compute_magnitude.part.0	0
+../Core/Inc/FFT-implementation-in-C-reduced/utils/fft_utils.c:17:6:generate_chirp_signal	3
+../Core/Inc/FFT-implementation-in-C-reduced/utils/fft_utils.c:27:6:generate_noise	3
+../Core/Inc/FFT-implementation-in-C-reduced/utils/fft_utils.c:37:6:generate_multi_tone	6
+../Core/Inc/FFT-implementation-in-C-reduced/utils/fft_utils.c:49:6:apply_window_kaiser	4
+../Core/Inc/FFT-implementation-in-C-reduced/utils/fft_utils.c:60:6:apply_window_tukey	5
+../Core/Inc/FFT-implementation-in-C-reduced/utils/fft_utils.c:77:5:save_complex_array	4
+../Core/Inc/FFT-implementation-in-C-reduced/utils/fft_utils.c:99:5:load_complex_array	10
+../Core/Inc/FFT-implementation-in-C-reduced/utils/fft_utils.c:145:6:find_spectral_peaks	8
+../Core/Inc/FFT-implementation-in-C-reduced/utils/fft_utils.c:170:8:compute_snr	4
+../Core/Inc/FFT-implementation-in-C-reduced/utils/fft_utils.c:190:6:print_spectrum_plot	17
+../Core/Inc/FFT-implementation-in-C-reduced/utils/fft_utils.c:221:6:save_gnuplot_script	2
+../Core/Inc/FFT-implementation-in-C-reduced/utils/fft_utils.c:239:12:zero_pad	2
+../Core/Inc/FFT-implementation-in-C-reduced/utils/fft_utils.c:250:6:frequency_shift	4

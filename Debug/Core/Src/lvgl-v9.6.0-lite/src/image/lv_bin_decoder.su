@@ -1,0 +1,8 @@
+../Core/Src/lvgl-v9.6.0-lite/src/image/lv_bin_decoder.c:109:13:lv_bin_decoder_info	24	static
+../Core/Src/lvgl-v9.6.0-lite/src/image/lv_bin_decoder.c:555:13:free_decoder_data	16	static
+../Core/Src/lvgl-v9.6.0-lite/src/image/lv_bin_decoder.c:383:6:lv_bin_decoder_close	16	static
+../Core/Src/lvgl-v9.6.0-lite/src/image/lv_bin_decoder.c:573:20:decode_indexed.isra	40	static
+../Core/Src/lvgl-v9.6.0-lite/src/image/lv_bin_decoder.c:848:20:decode_alpha_only.isra	64	static
+../Core/Src/lvgl-v9.6.0-lite/src/image/lv_bin_decoder.c:179:13:lv_bin_decoder_open	64	static
+../Core/Src/lvgl-v9.6.0-lite/src/image/lv_bin_decoder.c:397:13:lv_bin_decoder_get_area	72	static
+../Core/Src/lvgl-v9.6.0-lite/src/image/lv_bin_decoder.c:91:6:lv_bin_decoder_init	8	static

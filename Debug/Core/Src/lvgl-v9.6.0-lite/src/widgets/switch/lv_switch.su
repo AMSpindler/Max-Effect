@@ -1,0 +1,9 @@
+../Core/Src/lvgl-v9.6.0-lite/src/widgets/switch/lv_switch.c:299:13:lv_switch_anim_completed	0	static
+../Core/Src/lvgl-v9.6.0-lite/src/widgets/switch/lv_switch.c:289:13:lv_switch_anim_exec_cb	0	static
+../Core/Src/lvgl-v9.6.0-lite/src/widgets/switch/lv_switch.c:139:13:lv_switch_destructor	0	static
+../Core/Src/lvgl-v9.6.0-lite/src/widgets/switch/lv_switch.c:189:13:draw_main	384	static
+../Core/Src/lvgl-v9.6.0-lite/src/widgets/switch/lv_switch.c:122:13:lv_switch_constructor	8	static
+../Core/Src/lvgl-v9.6.0-lite/src/widgets/switch/lv_switch.c:147:13:lv_switch_event	120	static
+../Core/Src/lvgl-v9.6.0-lite/src/widgets/switch/lv_switch.c:85:12:lv_switch_create	8	static
+../Core/Src/lvgl-v9.6.0-lite/src/widgets/switch/lv_switch.c:97:6:lv_switch_set_orientation	0	static
+../Core/Src/lvgl-v9.6.0-lite/src/widgets/switch/lv_switch.c:110:25:lv_switch_get_orientation	0	static

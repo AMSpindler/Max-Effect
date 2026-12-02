@@ -1,0 +1,3 @@
+../Core/Src/ui_tuner.c:21:6:UI_Tuner_Init	64	static
+../Core/Src/ui_tuner.c:96:11:UI_Tuner_GetScreen	0	static
+../Core/Src/ui_tuner.c:101:6:UI_Tuner_SetFrequency	56	static

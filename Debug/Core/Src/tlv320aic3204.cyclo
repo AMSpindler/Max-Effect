@@ -1,0 +1,15 @@
+../Core/Src/tlv320aic3204.c:57:6:aic3204_write	3
+../Core/Src/tlv320aic3204.c:249:13:write_hp_gain	2
+../Core/Src/tlv320aic3204.c:64:6:aic3204_read	3
+../Core/Src/tlv320aic3204.c:71:13:aic3204_hw_reset	1
+../Core/Src/tlv320aic3204.c:86:6:aic3204_init	42
+../Core/Src/tlv320aic3204.c:217:6:aic3204_set_input_gain	3
+../Core/Src/tlv320aic3204.c:223:6:aic3204_set_adc_volume	3
+../Core/Src/tlv320aic3204.c:230:6:aic3204_set_dac_volume	2
+../Core/Src/tlv320aic3204.c:264:6:aic3204_set_headphone_gain	1
+../Core/Src/tlv320aic3204.c:270:6:aic3204_set_lineout_gain	1
+../Core/Src/tlv320aic3204.c:276:6:aic3204_set_output_gain	2
+../Core/Src/tlv320aic3204.c:282:6:aic3204_mute_input	3
+../Core/Src/tlv320aic3204.c:288:6:aic3204_mute_dac	3
+../Core/Src/tlv320aic3204.c:299:6:aic3204_mute_headphones	2
+../Core/Src/tlv320aic3204.c:305:6:aic3204_mute_lineout	3

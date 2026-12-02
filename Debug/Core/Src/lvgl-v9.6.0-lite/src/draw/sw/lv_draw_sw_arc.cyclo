@@ -1,0 +1,3 @@
+../Core/Src/lvgl-v9.6.0-lite/src/draw/sw/lv_draw_sw_arc.c:260:13:add_circle	4
+../Core/Src/lvgl-v9.6.0-lite/src/draw/sw/lv_draw_sw_arc.c:280:13:get_rounded_area	3
+../Core/Src/lvgl-v9.6.0-lite/src/draw/sw/lv_draw_sw_arc.c:52:6:lv_draw_sw_arc	46

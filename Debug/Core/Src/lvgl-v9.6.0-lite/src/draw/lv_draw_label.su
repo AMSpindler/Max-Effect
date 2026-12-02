@@ -1,0 +1,11 @@
+../Core/Src/lvgl-v9.6.0-lite/src/draw/lv_draw_label.c:632:6:lv_draw_unit_draw_letter_internal.part.0	88	static
+../Core/Src/lvgl-v9.6.0-lite/src/draw/lv_draw_label.c:58:6:lv_draw_letter_dsc_init	8	static
+../Core/Src/lvgl-v9.6.0-lite/src/draw/lv_draw_label.c:72:6:lv_draw_label_dsc_init	8	static
+../Core/Src/lvgl-v9.6.0-lite/src/draw/lv_draw_label.c:89:23:lv_draw_task_get_label_dsc	0	static
+../Core/Src/lvgl-v9.6.0-lite/src/draw/lv_draw_label.c:96:6:lv_draw_glyph_dsc_init	0	static
+../Core/Src/lvgl-v9.6.0-lite/src/draw/lv_draw_label.c:103:28:lv_draw_label	152	static
+../Core/Src/lvgl-v9.6.0-lite/src/draw/lv_draw_label.c:147:28:lv_draw_character	88	static
+../Core/Src/lvgl-v9.6.0-lite/src/draw/lv_draw_label.c:192:28:lv_draw_letter	72	static
+../Core/Src/lvgl-v9.6.0-lite/src/draw/lv_draw_label.c:230:6:lv_draw_label_iterate_characters	408	static
+../Core/Src/lvgl-v9.6.0-lite/src/draw/lv_draw_label.c:620:6:lv_draw_unit_draw_letter	12	static
+../Core/Src/lvgl-v9.6.0-lite/src/draw/lv_draw_label.c:632:6:lv_draw_unit_draw_letter_internal	12	static

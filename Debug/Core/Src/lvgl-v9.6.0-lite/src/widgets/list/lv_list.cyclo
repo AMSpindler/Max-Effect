@@ -1,0 +1,5 @@
+../Core/Src/lvgl-v9.6.0-lite/src/widgets/list/lv_list.c:67:12:lv_list_create	1
+../Core/Src/lvgl-v9.6.0-lite/src/widgets/list/lv_list.c:77:12:lv_list_add_text	2
+../Core/Src/lvgl-v9.6.0-lite/src/widgets/list/lv_list.c:90:12:lv_list_add_button	4
+../Core/Src/lvgl-v9.6.0-lite/src/widgets/list/lv_list.c:117:14:lv_list_get_button_text	5
+../Core/Src/lvgl-v9.6.0-lite/src/widgets/list/lv_list.c:136:6:lv_list_set_button_text	5

@@ -1,0 +1,9 @@
+../Core/Src/ui_effects.c:99:13:UI_Effect_UpdateParam	2
+../Core/Src/ui_effects.c:185:13:UI_Effect_UpdateFocus	9
+../Core/Src/ui_effects.c:233:6:UI_Effect_Open	14
+../Core/Src/ui_effects.c:402:6:UI_Effect_Scroll	5
+../Core/Src/ui_effects.c:441:6:UI_Effect_Enter	9
+../Core/Src/ui_effects.c:532:6:UI_Effects_Init	5
+../Core/Src/ui_effects.c:542:11:UI_Effects_GetScreen	1
+../Core/Src/ui_effects.c:547:6:UI_Effects_Scroll	4
+../Core/Src/ui_effects.c:558:14:UI_Effects_GetSelection	4

@@ -1,0 +1,5 @@
+../Core/Inc/FFT-implementation-in-C-reduced/algorithms/core/mixed_radix.c:107:13:dft_general.constprop	7
+../Core/Inc/FFT-implementation-in-C-reduced/algorithms/core/mixed_radix.c:140:6:mixed_radix_fft_recursive	4
+../Core/Inc/FFT-implementation-in-C-reduced/algorithms/core/mixed_radix.c:150:6:mixed_radix_fft	3
+../Core/Inc/FFT-implementation-in-C-reduced/algorithms/core/mixed_radix.c:159:6:fft_mixed_radix	3
+../Core/Inc/FFT-implementation-in-C-reduced/algorithms/core/mixed_radix.c:163:6:ifft_mixed_radix	3

@@ -1,0 +1,5 @@
+../Core/Src/lvgl-v9.6.0-lite/src/osal/lv_os.c:37:6:lv_os_init	1
+../Core/Src/lvgl-v9.6.0-lite/src/osal/lv_os.c:45:6:lv_lock	1
+../Core/Src/lvgl-v9.6.0-lite/src/osal/lv_os.c:52:13:lv_lock_isr	1
+../Core/Src/lvgl-v9.6.0-lite/src/osal/lv_os.c:61:6:lv_unlock	1
+../Core/Src/lvgl-v9.6.0-lite/src/osal/lv_os.c:69:6:lv_sleep_ms	1
