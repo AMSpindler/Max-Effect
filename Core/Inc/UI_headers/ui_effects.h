@@ -51,5 +51,12 @@ void UI_Wah_GetSettings(float *frequency, bool *enabled);
 params* UI_Wah_GetParams(void);
 bool UI_Wah_IsEnabled(void);
 
+void UI_Effects_SetLiveMode(void);
+
+bool UI_Effects_SetPresetMode(uint8_t slot);
+
+bool UI_Effects_IsPresetMode(void);
+void UI_Effects_RefreshLive(void);
+
 
 #endif /* SRC_UI_EFFECTS_H_ */

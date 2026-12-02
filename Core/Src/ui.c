@@ -8,8 +8,10 @@
 #include "ui.h"
 #include "ui_effects.h"
 #include "ui_tuner.h"
+#include "ui_presets.h"
 
-extern bool tuner_mode;
+extern volatile bool tuner_mode;
+extern int8_t active_preset_bank;
 
 // Current active screen
 static Screen_t active_screen = SCREEN_MAIN;
@@ -19,7 +21,6 @@ static lv_obj_t *main_screen = NULL;
 
 //static lv_obj_t *effects_screen = NULL; defined in own header/implementation
 static lv_obj_t *loop_screen = NULL;
-static lv_obj_t *presets_screen = NULL;
 
 
 // Main menu objects
@@ -39,10 +40,11 @@ void UI_Init(void)
     UI_MainMenu_Init();
     UI_Effects_Init();
     UI_LoopMenu_Init();
-    UI_PresetsMenu_Init();
+    UI_Presets_Init();
     UI_Tuner_Init();
 
     lv_screen_load(main_screen);
+
     active_screen = SCREEN_MAIN;
 }
 
@@ -118,6 +120,16 @@ void UI_MainMenu_Init(void)
 
         // Add button to navigation group
         lv_group_add_obj(menu_group, menu_items[i]);
+
+        lv_obj_set_style_bg_color(
+            menu_items[i],
+            lv_color_hex(0x384153),
+            LV_STATE_DISABLED);
+
+        lv_obj_set_style_text_color(
+            menu_items[i],
+            lv_color_hex(0x69717F),
+            LV_STATE_DISABLED);
     }
 
     // Focus first menu option
@@ -133,14 +145,14 @@ void UI_LoopMenu_Init(void){
 	lv_obj_align(title, LV_ALIGN_TOP_MID, 0, 12);
 }
 
-void UI_PresetsMenu_Init(void){
-	presets_screen = lv_obj_create(NULL);
-	lv_obj_set_style_bg_color(presets_screen, lv_color_hex(0x151D29), 0);
-	lv_obj_t *title = lv_label_create(presets_screen);
-	lv_label_set_text(title, "Presets");
-	lv_obj_set_style_text_color(title, lv_color_hex(0xFFFFFF), 0);
-	lv_obj_align(title, LV_ALIGN_TOP_MID, 0, 12);
-}
+//void UI_PresetsMenu_Init(void){
+//	presets_screen = lv_obj_create(NULL);
+//	lv_obj_set_style_bg_color(presets_screen, lv_color_hex(0x151D29), 0);
+//	lv_obj_t *title = lv_label_create(presets_screen);
+//	lv_label_set_text(title, "Presets");
+//	lv_obj_set_style_text_color(title, lv_color_hex(0xFFFFFF), 0);
+//	lv_obj_align(title, LV_ALIGN_TOP_MID, 0, 12);
+//}
 
 
 void UI_Menu_Scroll(MenuDirection_t direction)
@@ -163,6 +175,36 @@ void UI_Menu_Scroll(MenuDirection_t direction)
     {
         UI_Effect_Scroll(direction);
     }
+    else if (active_screen == SCREEN_PRESETS)
+    {
+        UI_Presets_Scroll(direction);
+    }
+}
+
+static void UI_MainMenu_Refresh(void)
+{
+    if (active_preset_bank >= 0)
+    {
+        // Disable normal Effects menu
+        lv_obj_add_state(
+            menu_items[MENU_EFFECTS],
+            LV_STATE_DISABLED);
+
+        // Move focus away from disabled button
+        if (lv_group_get_focused(menu_group) ==
+            menu_items[MENU_EFFECTS])
+        {
+            lv_group_focus_obj(
+                menu_items[MENU_PRESETS]);
+        }
+    }
+    else
+    {
+        // Enable normal Effects menu
+        lv_obj_remove_state(
+            menu_items[MENU_EFFECTS],
+            LV_STATE_DISABLED);
+    }
 }
 
 void UI_SetScreen(Screen_t screen){
@@ -170,6 +212,7 @@ void UI_SetScreen(Screen_t screen){
 	tuner_mode = (screen == SCREEN_TUNER);
 	switch(screen){
 		case SCREEN_MAIN:
+			UI_MainMenu_Refresh();
 			lv_screen_load(main_screen);
 			active_screen = SCREEN_MAIN;
 			break;
@@ -182,14 +225,14 @@ void UI_SetScreen(Screen_t screen){
 			lv_screen_load(loop_screen);
 			active_screen = SCREEN_LOOPER;
 			break;
-		case SCREEN_PRESETS:
-			lv_screen_load(presets_screen);
-			active_screen = SCREEN_PRESETS;
-			break;
 		case SCREEN_TUNER:
 			lv_screen_load(UI_Tuner_GetScreen());
 			active_screen = SCREEN_TUNER;
 			break;
+		case SCREEN_PRESETS:
+		    lv_screen_load(UI_Presets_GetScreen());
+		    active_screen = SCREEN_PRESETS;
+		    break;
 		default:
 			break;
 	}
@@ -206,28 +249,73 @@ void UI_Menu_Enter(void)
                 lv_group_get_focused(menu_group);
 
             if (selected == menu_items[MENU_EFFECTS])
-                UI_SetScreen(SCREEN_EFFECTS);
+            {
+                if (active_preset_bank < 0)
+                {
+                    UI_Effects_SetLiveMode();
+
+                    UI_SetScreen(SCREEN_EFFECTS);
+                }
+            }
             else if (selected == menu_items[MENU_LOOPS])
+            {
                 UI_SetScreen(SCREEN_LOOPER);
+            }
             else if (selected == menu_items[MENU_PRESETS])
+            {
+                UI_Presets_ShowBanks();
+
                 UI_SetScreen(SCREEN_PRESETS);
+            }
             else if (selected == menu_items[MENU_TUNER])
+            {
                 UI_SetScreen(SCREEN_TUNER);
+            }
+
+            break;
+        }
+
+        case SCREEN_PRESETS:
+        {
+            int result = UI_Presets_Enter();
+
+            if (result == PRESET_EXIT)
+            {
+                UI_SetScreen(SCREEN_MAIN);
+            }
+            else if (result >= 0)
+            {
+                if (UI_Effects_SetPresetMode(result))
+                {
+                    UI_SetScreen(SCREEN_EFFECTS);
+                }
+            }
 
             break;
         }
 
         case SCREEN_EFFECTS:
         {
-            EffectMenu_t selected = UI_Effects_GetSelection();
+            EffectMenu_t selected =
+                UI_Effects_GetSelection();
 
             if (selected == EFFECT_MENU_BACK)
             {
-                UI_SetScreen(SCREEN_MAIN);
+                if (UI_Effects_IsPresetMode())
+                {
+                    UI_Effects_SetLiveMode();
+
+                    UI_SetScreen(SCREEN_PRESETS);
+                }
+                else
+                {
+                    UI_SetScreen(SCREEN_MAIN);
+                }
             }
             else
             {
                 UI_Effect_Open(selected);
+
                 active_screen = SCREEN_EFFECT_PARAM;
             }
 
@@ -245,10 +333,12 @@ void UI_Menu_Enter(void)
         }
 
         case SCREEN_LOOPER:
-        case SCREEN_PRESETS:
         case SCREEN_TUNER:
+        {
             UI_SetScreen(SCREEN_MAIN);
+
             break;
+        }
 
         default:
             break;

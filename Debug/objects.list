@@ -28,6 +28,7 @@
 "./Core/Src/tuner.o"
 "./Core/Src/ui.o"
 "./Core/Src/ui_effects.o"
+"./Core/Src/ui_presets.o"
 "./Core/Src/ui_tuner.o"
 "./Core/Src/whammy.o"
 "./Core/Src/lvgl-v9.6.0-lite/env_support/pikascript/pika_lv_point_t.o"

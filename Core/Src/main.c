@@ -27,6 +27,7 @@
 #include "ui.h"
 #include "audio_codec.h"
 #include "whammy.h"
+#include "ui_effects.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -97,16 +98,57 @@ int __io_putchar(int ch) {
 }
 
 /*  Globals  */
-static volatile uint8_t preset_save_req;   /* bit n = save preset n */
+//static volatile uint8_t preset_save_req;   /* bit n = save preset n */
 static volatile uint8_t preset_load_req;   /* bit n = load preset n */
 Preset presets[NUM_PRESETS];
 
 uint8_t chain_length = 0; // Current length of the effect chain
 effect_pair effect_chain[NUM_EFFECTS];
 
+int8_t active_preset_bank = -1; //-1 manual, 0-3 preset modes
+
 volatile bool tuner_mode = false;
 int16_t effect_signal[AUDIO_BLOCK_N];
 complex_t tune_signal[TUNE_N];    /* static array instead of allocate_complex_array() */
+
+static void presets_init(void)
+{
+    effect_pair initial_chain[NUM_EFFECTS];
+    uint8_t length = 0;
+
+    const effect types[] = {
+        E_DISTORTION,
+        E_REVERB,
+        E_DELAY,
+        E_PITCH,
+        E_WAH
+    };
+
+    for (int i = 0; i < 5; i++)
+    {
+        params p = {
+            .enable = false,
+            .settings = pedal_settings(types[i])
+        };
+
+        length = append_effect(
+            types[i],
+            p,
+            initial_chain,
+            length
+        );
+    }
+
+    for (int i = 0; i < NUM_PRESETS; i++)
+    {
+        save_preset(
+            presets,
+            i,
+            initial_chain,
+            length
+        );
+    }
+}
 
 static inline void preset_request(volatile uint8_t *req, uint8_t n, uint32_t *last)
 {
@@ -116,36 +158,59 @@ static inline void preset_request(volatile uint8_t *req, uint8_t n, uint32_t *la
     __atomic_fetch_or(req, (uint8_t)(1u << n), __ATOMIC_RELAXED);
 }
 
-void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin) // Interrupt options
+void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
 {
-	static uint32_t last[6];
-	if      (GPIO_Pin == ENC_SW_Pin)  Encoder_ButtonIRQ();
+    static uint32_t last[NUM_LEVER_INPUTS];
 
-	else if (GPIO_Pin == QA_1_U_Pin)  preset_request(&preset_save_req, 0, &last[0]);
-	else if (GPIO_Pin == QA_1_D_Pin)  preset_request(&preset_load_req, 0, &last[1]);
-	else if (GPIO_Pin == QA_2_U_Pin)  preset_request(&preset_save_req, 1, &last[2]);
-	else if (GPIO_Pin == QA_2_D_Pin)  preset_request(&preset_load_req, 1, &last[3]);
-	else if (GPIO_Pin == QA_3_U_Pin)  preset_request(&preset_save_req, 2, &last[4]);
-	else if (GPIO_Pin == QA_3_D_Pin)  preset_request(&preset_load_req, 2, &last[5]);
+    if (GPIO_Pin == ENC_SW_Pin)
+        Encoder_ButtonIRQ();
+
+    else if (GPIO_Pin == QA_1_U_Pin)
+        preset_request(&preset_load_req, 0, &last[0]);
+
+    else if (GPIO_Pin == QA_1_D_Pin)
+        preset_request(&preset_load_req, 1, &last[1]);
+
+    else if (GPIO_Pin == QA_2_U_Pin)
+        preset_request(&preset_load_req, 2, &last[2]);
+
+    else if (GPIO_Pin == QA_2_D_Pin)
+        preset_request(&preset_load_req, 3, &last[3]);
+
+    else if (GPIO_Pin == QA_3_U_Pin)
+        preset_request(&preset_load_req, 4, &last[4]);
+
+    else if (GPIO_Pin == QA_3_D_Pin)
+        preset_request(&preset_load_req, 5, &last[5]);
 }
 
 /* Call from the main loop. */
 static void preset_service(void)
 {
-    uint8_t s = __atomic_exchange_n(&preset_save_req, 0, __ATOMIC_ACQ_REL);
-    uint8_t l = __atomic_exchange_n(&preset_load_req, 0, __ATOMIC_ACQ_REL);
-    if (!(s | l)) return;
+    uint8_t requests = __atomic_exchange_n(
+        &preset_load_req, 0, __ATOMIC_ACQ_REL);
 
-    for (uint8_t i = 0; i < NUM_PRESETS; i++) {
-        if (s & (1u << i)) {
-            uint32_t pm = __get_PRIMASK(); __disable_irq();
-            save_preset(presets, i, effect_chain, chain_length);
+    if (!requests || active_preset_bank < 0 || UI_Effects_IsPresetMode())
+    {
+        return;
+    }
+
+    for (uint8_t i = 0; i < NUM_LEVER_INPUTS; i++)
+    {
+        if (requests & (1U << i))
+        {
+            uint8_t slot =
+                active_preset_bank * NUM_LEVER_INPUTS + i;
+
+            uint32_t pm = __get_PRIMASK();
+            __disable_irq();
+
+            chain_length = load_preset(
+                presets, slot, effect_chain);
+
             __set_PRIMASK(pm);
-        }
-        if (l & (1u << i)) {
-            uint32_t pm = __get_PRIMASK(); __disable_irq();
-            chain_length = load_preset(presets, i, effect_chain);
-            __set_PRIMASK(pm);
+
+            UI_Effects_RefreshLive();
         }
     }
 }
@@ -255,6 +320,7 @@ int main(void)
   MX_USB_OTG_HS_HCD_Init();
   /* USER CODE BEGIN 2 */
 #ifdef RELEASE
+
   // Initialize whammy
   //whammy_start();
 
@@ -271,6 +337,7 @@ int main(void)
   Encoder_Init();
 
   pedal_effects_init();
+  presets_init();
 // Allow power rail and capacitor charge settling
 HAL_Delay(50);
 if (!audio_start()){
@@ -323,7 +390,7 @@ whammy_set_target(E_PITCH);
  *        __set_PRIMASK(pm);                                                // toggle/load_preset
  *
  *    Changing a value inside a settings array (Wp_s[0] = 42.0f;) needs no lock:
- *    a single float store is atomic.  Settings arrays must be static/global. */
+ *    a single float store is atomic.  Settings arrays must be pc/global. */
 #ifdef PEDAL_EFFECTS
 	effect test_effect = E_DISTORTION;
 	params test_p = {0};

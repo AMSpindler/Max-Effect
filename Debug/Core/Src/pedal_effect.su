@@ -17,4 +17,4 @@
 ../Core/Src/pedal_effect.c:1050:6:apply_effect_chain	40	static,ignoring_inline_asm
 ../Core/Src/pedal_effect.c:1119:8:pedal_settings	0	static
 ../Core/Src/pedal_effect.c:1132:6:save_preset	40	static
-../Core/Src/pedal_effect.c:1171:9:load_preset	56	static
+../Core/Src/pedal_effect.c:1171:9:load_preset	48	static

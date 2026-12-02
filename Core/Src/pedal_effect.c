@@ -1182,7 +1182,7 @@ uint8_t load_preset(Preset* presets, uint8_t loc, effect_pair* effect_chain)
         effect e = s->chain[i].effect_type;
         if ((int)e < 0 || (int)e >= N_EFFECT_TYPES) { len = i; break; }
         float *live = live_settings[e];
-        memcpy(live, s->values[i], effect_n_settings[e] * sizeof(float));
+        memcpy(live, s->chain[i].effect_params.settings, effect_n_settings[e] * sizeof(float));
         effect_chain[i].effect_type            = e;
         effect_chain[i].effect_params.enable   = s->chain[i].effect_params.enable;
         effect_chain[i].effect_params.settings = live;

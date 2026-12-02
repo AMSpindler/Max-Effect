@@ -12,6 +12,9 @@
 
 extern uint8_t chain_length;
 extern effect_pair effect_chain[NUM_EFFECTS];
+extern Preset presets[NUM_PRESETS];
+
+static int editing_slot = -1;
 
 typedef struct {
     const char *name;
@@ -134,6 +137,93 @@ static void UI_Effect_UpdateParam(int i)
     }
 }
 
+static effect_pair *UI_FindSavedEffect(effect e)
+{
+    if (editing_slot < 0 ||
+        editing_slot >= NUM_PRESETS)
+    {
+        return NULL;
+    }
+
+    Preset *preset = &presets[editing_slot];
+
+    if (preset->chain == NULL)
+        return NULL;
+
+    for (int i = 0; i < preset->length; i++)
+    {
+        if (preset->chain[i].effect_type == e)
+        {
+            return &preset->chain[i];
+        }
+    }
+
+    return NULL;
+}
+
+void UI_Effects_SetLiveMode(void)
+{
+    editing_slot = -1;
+
+    for (int i = 0; i < ARRAY_SIZE(effects); i++)
+    {
+        float *settings =
+            pedal_settings(effects[i].dsp_type);
+
+        for (int j = 0; j < effects[i].count; j++)
+        {
+            effects[i].parameters[j].value =
+                &settings[j];
+        }
+    }
+}
+
+bool UI_Effects_SetPresetMode(uint8_t slot)
+{
+    if (slot >= NUM_PRESETS)
+        return false;
+
+    editing_slot = slot;
+
+    for (int i = 0; i < ARRAY_SIZE(effects); i++)
+    {
+        effect_pair *saved =
+            UI_FindSavedEffect(effects[i].dsp_type);
+
+        if (saved == NULL ||
+            saved->effect_params.settings == NULL)
+        {
+            UI_Effects_SetLiveMode();
+            return false;
+        }
+
+        float *settings =
+            saved->effect_params.settings;
+
+        for (int j = 0; j < effects[i].count; j++)
+        {
+            effects[i].parameters[j].value =
+                &settings[j];
+        }
+    }
+
+    // Load saved chain into live DSP for preview
+    uint32_t pm = __get_PRIMASK();
+    __disable_irq();
+
+    chain_length = load_preset(
+        presets, slot, effect_chain);
+
+    __set_PRIMASK(pm);
+
+    return true;
+}
+
+bool UI_Effects_IsPresetMode(void)
+{
+    return editing_slot >= 0;
+}
+
 static int UI_FindEffect(effect e)
 {
     for (int i = 0; i < chain_length; i++)
@@ -149,6 +239,18 @@ static int UI_FindEffect(effect e)
 
 static bool UI_IsEffectEnabled(effect e)
 {
+    // Editing a saved preset
+    if (editing_slot >= 0)
+    {
+        effect_pair *saved = UI_FindSavedEffect(e);
+
+        if (saved == NULL)
+            return false;
+
+        return saved->effect_params.enable;
+    }
+
+    // Editing live effects
     int index = UI_FindEffect(e);
 
     if (index < 0)
@@ -157,16 +259,128 @@ static bool UI_IsEffectEnabled(effect e)
     return effect_chain[index].effect_params.enable;
 }
 
+static int UI_GetEffectOrder(effect e)
+{
+    effect_pair *chain;
+    int length;
+
+    if (editing_slot >= 0)
+    {
+        chain = presets[editing_slot].chain;
+        length = presets[editing_slot].length;
+    }
+    else
+    {
+        chain = effect_chain;
+        length = chain_length;
+    }
+
+    int order = 0;
+
+    for (int i = 0; i < length; i++)
+    {
+        // Skip disabled effects
+        if (!chain[i].effect_params.enable)
+            continue;
+
+        if (chain[i].effect_type == E_BYPASS)
+            continue;
+
+        order++;
+
+        if (chain[i].effect_type == e)
+            return order;
+    }
+
+    // Effect is not enabled
+    return 0;
+}
+
+static void UI_MoveEffectToEnd(
+    effect_pair *chain, int index, int length)
+{
+    if (index < 0 || index >= length)
+        return;
+
+    // Preserve the entire effect and its settings pointer
+    effect_pair temp = chain[index];
+
+    // Shift remaining effects forward
+    for (int i = index; i < length - 1; i++)
+    {
+        chain[i] = chain[i + 1];
+    }
+
+    // Place selected effect at the end
+    chain[length - 1] = temp;
+}
+
 static void UI_ToggleEffect(effect e)
 {
     uint32_t pm = __get_PRIMASK();
     __disable_irq();
 
+    // Editing a saved preset
+    if (editing_slot >= 0)
+    {
+        Preset *preset = &presets[editing_slot];
+
+        effect_pair *saved = UI_FindSavedEffect(e);
+
+        if (saved != NULL)
+        {
+            bool enabled = !saved->effect_params.enable;
+
+            saved->effect_params.enable = enabled;
+
+            // Move enabled effect to end of saved chain
+            if (enabled)
+            {
+                int saved_index = saved - preset->chain;
+
+                UI_MoveEffectToEnd(
+                    preset->chain,
+                    saved_index,
+                    preset->length);
+            }
+
+            // Synchronize live preview
+            int index = UI_FindEffect(e);
+
+            if (index >= 0)
+            {
+                effect_chain[index].effect_params.enable =
+                    enabled;
+
+                if (enabled)
+                {
+                    UI_MoveEffectToEnd(
+                        effect_chain,
+                        index,
+                        chain_length);
+                }
+            }
+        }
+
+        __set_PRIMASK(pm);
+        return;
+    }
+
+    // Editing normal live effects
     int index = UI_FindEffect(e);
 
     if (index >= 0)
     {
         toggle_effect(effect_chain, index);
+
+        // If just enabled, move to end of chain
+        if (effect_chain[index].effect_params.enable)
+        {
+            UI_MoveEffectToEnd(
+                effect_chain,
+                index,
+                chain_length);
+        }
     }
     else if (chain_length < NUM_EFFECTS)
     {
@@ -228,6 +442,28 @@ static void UI_Effect_UpdateFocus(void)
 
     lv_obj_set_style_outline_color(
         back_label, lv_color_hex(0xA858C4), 0);
+}
+
+void UI_Effects_RefreshLive(void)
+{
+    if (editing_slot >= 0)
+        return;
+
+    if (active_effect == NULL ||
+        parameter_screen == NULL)
+    {
+        return;
+    }
+
+    if (lv_screen_active() != parameter_screen)
+        return;
+
+    for (int i = 0; i < active_effect->count; i++)
+    {
+        UI_Effect_UpdateParam(i);
+    }
+
+    UI_Effect_UpdateFocus();
 }
 
 void UI_Effect_Open(EffectMenu_t effect)
@@ -422,6 +658,18 @@ void UI_Effect_Scroll(MenuDirection_t direction)
         // Update actual parameter storage
         *p->value = value;
 
+        // Synchronize saved parameters with live DSP
+        if (editing_slot >= 0)
+        {
+            float *live =
+                pedal_settings(active_effect->dsp_type);
+
+            if (live != NULL)
+            {
+                live[selected_param] = value;
+            }
+        }
+
         UI_Effect_UpdateParam(selected_param);
     }
     else
@@ -474,6 +722,8 @@ static lv_obj_t *effects_screen = NULL;
 //Menu object
 static lv_obj_t *effect_items[6];
 static lv_group_t *effects_group = NULL;
+static lv_obj_t *effect_indicators[5];
+static lv_obj_t *effect_order_labels[5];
 
 static const char *effect_names[] = {
 		"Distortion",
@@ -485,7 +735,8 @@ static const char *effect_names[] = {
 };
 
 
-static void UI_EffectsMenu_Init(void){
+static void UI_EffectsMenu_Init(void)
+{
     effects_screen = lv_obj_create(NULL);
 
     lv_obj_set_style_bg_color(
@@ -494,9 +745,12 @@ static void UI_EffectsMenu_Init(void){
     lv_obj_set_scrollable(effects_screen, false);
 
     lv_obj_t *title = lv_label_create(effects_screen);
+
     lv_label_set_text(title, "Effects");
+
     lv_obj_set_style_text_color(
         title, lv_color_hex(0xFFFFFF), 0);
+
     lv_obj_align(title, LV_ALIGN_TOP_MID, 0, 10);
 
     effects_group = lv_group_create();
@@ -507,6 +761,7 @@ static void UI_EffectsMenu_Init(void){
         effect_items[i] = lv_button_create(effects_screen);
 
         lv_obj_set_size(effect_items[i], 200, 34);
+
         lv_obj_align(
             effect_items[i], LV_ALIGN_TOP_MID,
             0, 40 + i * 38);
@@ -520,8 +775,56 @@ static void UI_EffectsMenu_Init(void){
             LV_STATE_FOCUSED);
 
         lv_obj_t *label = lv_label_create(effect_items[i]);
+
         lv_label_set_text(label, effect_names[i]);
         lv_obj_center(label);
+
+        // Effect ON/OFF indicator and order number
+        if (i < ARRAY_SIZE(effects))
+        {
+            effect_indicators[i] =
+                lv_obj_create(effect_items[i]);
+
+            lv_obj_set_size(effect_indicators[i], 12, 12);
+
+            lv_obj_align(
+                effect_indicators[i],
+                LV_ALIGN_RIGHT_MID, -8, 0);
+
+            lv_obj_set_style_radius(
+                effect_indicators[i], LV_RADIUS_CIRCLE, 0);
+
+            lv_obj_set_style_border_width(
+                effect_indicators[i], 0, 0);
+
+            lv_obj_set_style_pad_all(
+                effect_indicators[i], 0, 0);
+
+            lv_obj_set_style_bg_opa(
+                effect_indicators[i], LV_OPA_COVER, 0);
+
+            lv_obj_set_style_bg_color(
+                effect_indicators[i],
+                lv_color_hex(0x384153), 0);
+
+            lv_obj_set_scrollable(effect_indicators[i], false);
+            lv_obj_set_clickable(effect_indicators[i], false);
+
+            // Effect processing order label
+            effect_order_labels[i] =
+                lv_label_create(effect_items[i]);
+
+            lv_label_set_text(effect_order_labels[i], "");
+
+            lv_obj_set_style_text_color(
+                effect_order_labels[i],
+                lv_color_hex(0x4ADE80), 0);
+
+            lv_obj_align_to(
+                effect_order_labels[i],
+                effect_indicators[i],
+                LV_ALIGN_OUT_LEFT_MID, -8, 0);
+        }
 
         lv_group_add_obj(effects_group, effect_items[i]);
     }
@@ -529,18 +832,51 @@ static void UI_EffectsMenu_Init(void){
     lv_group_focus_obj(effect_items[EFFECT_MENU_DISTORTION]);
 }
 
-void UI_Effects_Init(void){
-	for(int i = 0; i < ARRAY_SIZE(effects); i++){
-		float *settings = pedal_settings(effects[i].dsp_type);
-		for(int j = 0; j < effects[i].count; j++){
-			effects[i].parameters[j].value = &settings[j];
-		}
-	}
-	UI_EffectsMenu_Init();
+static void UI_Effects_UpdateIndicators(void)
+{
+    for (int i = 0; i < ARRAY_SIZE(effects); i++)
+    {
+        if (effect_indicators[i] == NULL)
+            continue;
+
+        int order =
+            UI_GetEffectOrder(effects[i].dsp_type);
+
+        bool enabled = (order > 0);
+
+        // Update circle color
+        lv_obj_set_style_bg_color(
+            effect_indicators[i],
+            lv_color_hex(enabled ?
+                         0x4ADE80 : 0x384153),
+            0);
+
+        // Update processing order number
+        if (enabled)
+        {
+            lv_label_set_text_fmt(
+                effect_order_labels[i],
+                "%d", order);
+        }
+        else
+        {
+            lv_label_set_text(
+                effect_order_labels[i], "");
+        }
+    }
+}
+
+void UI_Effects_Init(void)
+{
+    UI_Effects_SetLiveMode();
+
+    UI_EffectsMenu_Init();
 }
 
 lv_obj_t *UI_Effects_GetScreen(void)
 {
+    UI_Effects_UpdateIndicators();
+
     return effects_screen;
 }
 

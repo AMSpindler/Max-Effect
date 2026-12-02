@@ -11,7 +11,9 @@ Contains effect types, parameters, and preset definitions
 #include <stdbool.h>
 
 #define NUM_EFFECTS 5 /*Number of effects supported by the pedal*/
-#define NUM_PRESETS 3/*Number of presets supported by the pedal*/
+#define NUM_PRESET_BANKS 4 //4 preset banks
+#define NUM_LEVER_INPUTS 6
+#define NUM_PRESETS (NUM_PRESET_BANKS * NUM_LEVER_INPUTS)
 /*Audio effects supported by the pedal*/
 typedef enum{
    E_BYPASS,

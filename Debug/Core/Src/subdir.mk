@@ -19,6 +19,7 @@ C_SRCS += \
 ../Core/Src/tuner.c \
 ../Core/Src/ui.c \
 ../Core/Src/ui_effects.c \
+../Core/Src/ui_presets.c \
 ../Core/Src/ui_tuner.c \
 ../Core/Src/whammy.c 
 
@@ -37,6 +38,7 @@ OBJS += \
 ./Core/Src/tuner.o \
 ./Core/Src/ui.o \
 ./Core/Src/ui_effects.o \
+./Core/Src/ui_presets.o \
 ./Core/Src/ui_tuner.o \
 ./Core/Src/whammy.o 
 
@@ -55,6 +57,7 @@ C_DEPS += \
 ./Core/Src/tuner.d \
 ./Core/Src/ui.d \
 ./Core/Src/ui_effects.d \
+./Core/Src/ui_presets.d \
 ./Core/Src/ui_tuner.d \
 ./Core/Src/whammy.d 
 
@@ -66,7 +69,7 @@ Core/Src/%.o Core/Src/%.su Core/Src/%.cyclo: ../Core/Src/%.c Core/Src/subdir.mk
 clean: clean-Core-2f-Src
 
 clean-Core-2f-Src:
-	-$(RM) ./Core/Src/encoder.cyclo ./Core/Src/encoder.d ./Core/Src/encoder.o ./Core/Src/encoder.su ./Core/Src/filters.cyclo ./Core/Src/filters.d ./Core/Src/filters.o ./Core/Src/filters.su ./Core/Src/lcd.cyclo ./Core/Src/lcd.d ./Core/Src/lcd.o ./Core/Src/lcd.su ./Core/Src/main.cyclo ./Core/Src/main.d ./Core/Src/main.o ./Core/Src/main.su ./Core/Src/pedal_effect.cyclo ./Core/Src/pedal_effect.d ./Core/Src/pedal_effect.o ./Core/Src/pedal_effect.su ./Core/Src/stm32h7xx_hal_msp.cyclo ./Core/Src/stm32h7xx_hal_msp.d ./Core/Src/stm32h7xx_hal_msp.o ./Core/Src/stm32h7xx_hal_msp.su ./Core/Src/stm32h7xx_it.cyclo ./Core/Src/stm32h7xx_it.d ./Core/Src/stm32h7xx_it.o ./Core/Src/stm32h7xx_it.su ./Core/Src/syscalls.cyclo ./Core/Src/syscalls.d ./Core/Src/syscalls.o ./Core/Src/syscalls.su ./Core/Src/sysmem.cyclo ./Core/Src/sysmem.d ./Core/Src/sysmem.o ./Core/Src/sysmem.su ./Core/Src/system_stm32h7xx.cyclo ./Core/Src/system_stm32h7xx.d ./Core/Src/system_stm32h7xx.o ./Core/Src/system_stm32h7xx.su ./Core/Src/tlv320aic3204.cyclo ./Core/Src/tlv320aic3204.d ./Core/Src/tlv320aic3204.o ./Core/Src/tlv320aic3204.su ./Core/Src/tuner.cyclo ./Core/Src/tuner.d ./Core/Src/tuner.o ./Core/Src/tuner.su ./Core/Src/ui.cyclo ./Core/Src/ui.d ./Core/Src/ui.o ./Core/Src/ui.su ./Core/Src/ui_effects.cyclo ./Core/Src/ui_effects.d ./Core/Src/ui_effects.o ./Core/Src/ui_effects.su ./Core/Src/ui_tuner.cyclo ./Core/Src/ui_tuner.d ./Core/Src/ui_tuner.o ./Core/Src/ui_tuner.su ./Core/Src/whammy.cyclo ./Core/Src/whammy.d ./Core/Src/whammy.o ./Core/Src/whammy.su
+	-$(RM) ./Core/Src/encoder.cyclo ./Core/Src/encoder.d ./Core/Src/encoder.o ./Core/Src/encoder.su ./Core/Src/filters.cyclo ./Core/Src/filters.d ./Core/Src/filters.o ./Core/Src/filters.su ./Core/Src/lcd.cyclo ./Core/Src/lcd.d ./Core/Src/lcd.o ./Core/Src/lcd.su ./Core/Src/main.cyclo ./Core/Src/main.d ./Core/Src/main.o ./Core/Src/main.su ./Core/Src/pedal_effect.cyclo ./Core/Src/pedal_effect.d ./Core/Src/pedal_effect.o ./Core/Src/pedal_effect.su ./Core/Src/stm32h7xx_hal_msp.cyclo ./Core/Src/stm32h7xx_hal_msp.d ./Core/Src/stm32h7xx_hal_msp.o ./Core/Src/stm32h7xx_hal_msp.su ./Core/Src/stm32h7xx_it.cyclo ./Core/Src/stm32h7xx_it.d ./Core/Src/stm32h7xx_it.o ./Core/Src/stm32h7xx_it.su ./Core/Src/syscalls.cyclo ./Core/Src/syscalls.d ./Core/Src/syscalls.o ./Core/Src/syscalls.su ./Core/Src/sysmem.cyclo ./Core/Src/sysmem.d ./Core/Src/sysmem.o ./Core/Src/sysmem.su ./Core/Src/system_stm32h7xx.cyclo ./Core/Src/system_stm32h7xx.d ./Core/Src/system_stm32h7xx.o ./Core/Src/system_stm32h7xx.su ./Core/Src/tlv320aic3204.cyclo ./Core/Src/tlv320aic3204.d ./Core/Src/tlv320aic3204.o ./Core/Src/tlv320aic3204.su ./Core/Src/tuner.cyclo ./Core/Src/tuner.d ./Core/Src/tuner.o ./Core/Src/tuner.su ./Core/Src/ui.cyclo ./Core/Src/ui.d ./Core/Src/ui.o ./Core/Src/ui.su ./Core/Src/ui_effects.cyclo ./Core/Src/ui_effects.d ./Core/Src/ui_effects.o ./Core/Src/ui_effects.su ./Core/Src/ui_presets.cyclo ./Core/Src/ui_presets.d ./Core/Src/ui_presets.o ./Core/Src/ui_presets.su ./Core/Src/ui_tuner.cyclo ./Core/Src/ui_tuner.d ./Core/Src/ui_tuner.o ./Core/Src/ui_tuner.su ./Core/Src/whammy.cyclo ./Core/Src/whammy.d ./Core/Src/whammy.o ./Core/Src/whammy.su
 
 .PHONY: clean-Core-2f-Src
 
