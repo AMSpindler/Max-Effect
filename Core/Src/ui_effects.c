@@ -13,6 +13,8 @@
 extern uint8_t chain_length;
 extern effect_pair effect_chain[NUM_EFFECTS];
 extern Preset presets[NUM_PRESETS];
+extern volatile bool bypass_mode;
+extern int8_t active_preset_slot;
 
 static int editing_slot = -1;
 
@@ -213,6 +215,9 @@ bool UI_Effects_SetPresetMode(uint8_t slot)
 
     chain_length = load_preset(
         presets, slot, effect_chain);
+
+    active_preset_slot = slot;
+    bypass_mode = false;
 
     __set_PRIMASK(pm);
 
@@ -823,7 +828,7 @@ static void UI_EffectsMenu_Init(void)
             lv_obj_align_to(
                 effect_order_labels[i],
                 effect_indicators[i],
-                LV_ALIGN_OUT_LEFT_MID, -8, 0);
+                LV_ALIGN_OUT_LEFT_MID, -12, 0);
         }
 
         lv_group_add_obj(effects_group, effect_items[i]);

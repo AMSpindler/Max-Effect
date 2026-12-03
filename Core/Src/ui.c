@@ -9,9 +9,12 @@
 #include "ui_effects.h"
 #include "ui_tuner.h"
 #include "ui_presets.h"
+#include "ui_play.h"
 
 extern volatile bool tuner_mode;
 extern int8_t active_preset_bank;
+extern int8_t active_preset_slot;
+extern volatile bool bypass_mode;
 
 // Current active screen
 static Screen_t active_screen = SCREEN_MAIN;
@@ -20,7 +23,7 @@ static Screen_t active_screen = SCREEN_MAIN;
 static lv_obj_t *main_screen = NULL;
 
 //static lv_obj_t *effects_screen = NULL; defined in own header/implementation
-static lv_obj_t *loop_screen = NULL;
+//static lv_obj_t *loop_screen = NULL;
 
 
 // Main menu objects
@@ -29,8 +32,8 @@ static lv_group_t *menu_group = NULL;
 
 // Menu names
 static const char *menu_names[] = {
+    "Play",
     "Effects",
-    "Looper",
     "Presets",
     "Tuner"
 };
@@ -39,7 +42,7 @@ void UI_Init(void)
 {
     UI_MainMenu_Init();
     UI_Effects_Init();
-    UI_LoopMenu_Init();
+    UI_Play_Init();
     UI_Presets_Init();
     UI_Tuner_Init();
 
@@ -133,17 +136,17 @@ void UI_MainMenu_Init(void)
     }
 
     // Focus first menu option
-    lv_group_focus_obj(menu_items[MENU_EFFECTS]);
+    lv_group_focus_obj(menu_items[MENU_LOOPS]);
 }
 
-void UI_LoopMenu_Init(void){
-	loop_screen = lv_obj_create(NULL);
-	lv_obj_set_style_bg_color(loop_screen, lv_color_hex(0x151D29), 0);
-	lv_obj_t *title = lv_label_create(loop_screen);
-	lv_label_set_text(title, "Looper");
-	lv_obj_set_style_text_color(title, lv_color_hex(0xFFFFFF), 0);
-	lv_obj_align(title, LV_ALIGN_TOP_MID, 0, 12);
-}
+//void UI_LoopMenu_Init(void){
+//	loop_screen = lv_obj_create(NULL);
+//	lv_obj_set_style_bg_color(loop_screen, lv_color_hex(0x151D29), 0);
+//	lv_obj_t *title = lv_label_create(loop_screen);
+//	lv_label_set_text(title, "Looper");
+//	lv_obj_set_style_text_color(title, lv_color_hex(0xFFFFFF), 0);
+//	lv_obj_align(title, LV_ALIGN_TOP_MID, 0, 12);
+//}
 
 //void UI_PresetsMenu_Init(void){
 //	presets_screen = lv_obj_create(NULL);
@@ -179,6 +182,10 @@ void UI_Menu_Scroll(MenuDirection_t direction)
     {
         UI_Presets_Scroll(direction);
     }
+    else if (active_screen == SCREEN_LOOPER)
+    {
+        UI_Play_Scroll(direction);
+    }
 }
 
 static void UI_MainMenu_Refresh(void)
@@ -195,7 +202,7 @@ static void UI_MainMenu_Refresh(void)
             menu_items[MENU_EFFECTS])
         {
             lv_group_focus_obj(
-                menu_items[MENU_PRESETS]);
+                menu_items[MENU_LOOPS]);
         }
     }
     else
@@ -222,9 +229,14 @@ void UI_SetScreen(Screen_t screen){
 			active_screen = SCREEN_EFFECTS;
 			break;
 		case SCREEN_LOOPER:
-			lv_screen_load(loop_screen);
-			active_screen = SCREEN_LOOPER;
-			break;
+
+		    lv_screen_load(UI_Play_GetScreen());
+
+		    active_screen = SCREEN_LOOPER;
+
+		    UI_Play_Refresh();
+
+		    break;
 		case SCREEN_TUNER:
 			lv_screen_load(UI_Tuner_GetScreen());
 			active_screen = SCREEN_TUNER;
@@ -250,12 +262,15 @@ void UI_Menu_Enter(void)
 
             if (selected == menu_items[MENU_EFFECTS])
             {
-                if (active_preset_bank < 0)
-                {
-                    UI_Effects_SetLiveMode();
+            	if (active_preset_bank < 0)
+            	{
+            	    active_preset_slot = -1;
+            	    bypass_mode = false;
 
-                    UI_SetScreen(SCREEN_EFFECTS);
-                }
+            	    UI_Effects_SetLiveMode();
+
+            	    UI_SetScreen(SCREEN_EFFECTS);
+            	}
             }
             else if (selected == menu_items[MENU_LOOPS])
             {
@@ -301,12 +316,14 @@ void UI_Menu_Enter(void)
 
             if (selected == EFFECT_MENU_BACK)
             {
-                if (UI_Effects_IsPresetMode())
-                {
-                    UI_Effects_SetLiveMode();
+            	if (UI_Effects_IsPresetMode())
+            	{
+            	    UI_Effects_SetLiveMode();
 
-                    UI_SetScreen(SCREEN_PRESETS);
-                }
+            	    UI_Presets_ShowLevers();
+
+            	    UI_SetScreen(SCREEN_PRESETS);
+            	}
                 else
                 {
                     UI_SetScreen(SCREEN_MAIN);
@@ -333,6 +350,15 @@ void UI_Menu_Enter(void)
         }
 
         case SCREEN_LOOPER:
+        {
+            if (UI_Play_Enter())
+            {
+                UI_SetScreen(SCREEN_MAIN);
+            }
+
+            break;
+        }
+
         case SCREEN_TUNER:
         {
             UI_SetScreen(SCREEN_MAIN);

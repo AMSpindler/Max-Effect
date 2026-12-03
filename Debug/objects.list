@@ -28,6 +28,7 @@
 "./Core/Src/tuner.o"
 "./Core/Src/ui.o"
 "./Core/Src/ui_effects.o"
+"./Core/Src/ui_play.o"
 "./Core/Src/ui_presets.o"
 "./Core/Src/ui_tuner.o"
 "./Core/Src/whammy.o"

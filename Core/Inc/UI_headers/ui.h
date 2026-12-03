@@ -22,8 +22,8 @@ typedef enum{
 } Screen_t;
 
 typedef enum{
+	MENU_LOOPS = 0,
 	MENU_EFFECTS,
-	MENU_LOOPS,
 	MENU_PRESETS,
 	MENU_TUNER
 } Menu_t;

@@ -28,6 +28,7 @@
 #include "audio_codec.h"
 #include "whammy.h"
 #include "ui_effects.h"
+#include "ui_play.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -105,11 +106,29 @@ Preset presets[NUM_PRESETS];
 uint8_t chain_length = 0; // Current length of the effect chain
 effect_pair effect_chain[NUM_EFFECTS];
 
+volatile bool bypass_mode = false;
 int8_t active_preset_bank = -1; //-1 manual, 0-3 preset modes
+int8_t active_preset_slot = -1;
 
 volatile bool tuner_mode = false;
 int16_t effect_signal[AUDIO_BLOCK_N];
 complex_t tune_signal[TUNE_N];    /* static array instead of allocate_complex_array() */
+
+void Clear_Live_Effects(void)
+{
+    uint32_t pm = __get_PRIMASK();
+    __disable_irq();
+
+    for (int i = 0; i < chain_length; i++)
+    {
+        effect_chain[i].effect_params.enable = false;
+    }
+
+    active_preset_slot = -1;
+    bypass_mode = false;
+
+    __set_PRIMASK(pm);
+}
 
 static void presets_init(void)
 {
@@ -208,9 +227,13 @@ static void preset_service(void)
             chain_length = load_preset(
                 presets, slot, effect_chain);
 
+            active_preset_slot = slot;
+            bypass_mode = false;
+
             __set_PRIMASK(pm);
 
             UI_Effects_RefreshLive();
+            UI_Play_Refresh();
         }
     }
 }
@@ -226,7 +249,15 @@ void Process_audio(void)
 
     audio_read_block(half, effect_signal);
     //whammy_update(effect_chain, chain_length);
-    apply_effect_chain(effect_signal, effect_chain, chain_length, tuner_mode, tune_signal);
+    if (!bypass_mode || tuner_mode)
+    {
+        apply_effect_chain(
+            effect_signal,
+            effect_chain,
+            chain_length,
+            tuner_mode,
+            tune_signal);
+    }
     audio_write_block(half, effect_signal);
 
     audio_block_done(half, DWT->CYCCNT - t0);

@@ -1,7 +1,6 @@
-../Core/Src/ui.c:51:6:UI_MainMenu_Init	64	static
-../Core/Src/ui.c:139:6:UI_LoopMenu_Init	24	static
-../Core/Src/ui.c:38:6:UI_Init	8	static
-../Core/Src/ui.c:158:6:UI_Menu_Scroll	0	static
-../Core/Src/ui.c:210:6:UI_SetScreen	8	static
-../Core/Src/ui.c:242:6:UI_Menu_Enter	16	static
-../Core/Src/ui.c:348:10:UI_GetScreen	0	static
+../Core/Src/ui.c:54:6:UI_MainMenu_Init	64	static
+../Core/Src/ui.c:41:6:UI_Init	8	static
+../Core/Src/ui.c:161:6:UI_Menu_Scroll	0	static
+../Core/Src/ui.c:217:6:UI_SetScreen	8	static
+../Core/Src/ui.c:254:6:UI_Menu_Enter	16	static
+../Core/Src/ui.c:374:10:UI_GetScreen	0	static
