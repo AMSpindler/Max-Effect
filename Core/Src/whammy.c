@@ -34,7 +34,8 @@ static const whammy_map_t whammy_map[] = {
 /* ---------------------------------------------------------------------------
  * State
  * ------------------------------------------------------------------------- */
-static volatile effect w_target = E_WAH;
+static volatile effect w_target = E_BYPASS;
+static volatile bool w_rearm = true;
 static volatile uint16_t w_lo = WHAMMY_RAW_MIN, w_hi = WHAMMY_RAW_MAX;
 static volatile uint16_t w_raw;
 static float w_pos;                 /* filtered, 0..1                          */
@@ -51,7 +52,14 @@ bool whammy_start(void)
     return HAL_ADC_Start_DMA(&hadc1, (uint32_t *)adc_buf, WHAMMY_DMA_LEN) == HAL_OK;
 }
 
-void whammy_set_target(effect e) { w_target = e; }
+void whammy_set_target(effect e)
+{
+    uint32_t pm = __get_PRIMASK();
+    __disable_irq();
+    w_target = e;
+    w_rearm = true;  // A new preset may use the same effect with different settings.
+    __set_PRIMASK(pm);
+}
 effect whammy_get_target(void)   { return w_target; }
 
 void whammy_set_range(uint16_t at_rest, uint16_t at_full)
@@ -119,20 +127,27 @@ void whammy_update(effect_pair *chain, uint8_t chain_length)
     float *settings = NULL;
     if (m) {
         for (uint8_t i = 0; i < chain_length; i++) {
-            if (chain[i].effect_type == tgt && chain[i].effect_params.settings != NULL) {
+            if (chain[i].effect_type == tgt && chain[i].effect_params.enable &&
+                chain[i].effect_params.settings != NULL) {
                 settings = chain[i].effect_params.settings;
                 break;
             }
         }
     }
 
-    if (tgt != w_last_target) {                    /* target changed: re-arm the catch-up */
+    if (w_rearm || tgt != w_last_target) {
+        w_rearm = false;
         w_last_target = tgt;
         w_armed = !WHAMMY_CATCH;
         w_side = 0;
-        w_applied = w_pos;
+        // Force the initial write when pickup is disabled.
+        w_applied = w_pos - 2.0f * WHAMMY_DEADBAND;
     }
-    if (!settings) { w_side = 0; return; }         /* effect not in the chain */
+    if (!settings) {
+        w_rearm = true;
+        w_side = 0;
+        return;
+    }
 
     float *dst = &settings[m->param];
 

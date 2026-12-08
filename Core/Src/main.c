@@ -41,7 +41,7 @@
  #define RELEASE
 #define _DEBUG_
 //#define PEDAL_EFFECTS
-//#define WHAMMY_CALIBRATE
+#define WHAMMY_CALIBRATE
 // #define SCREEN
 //#define TEST_INTERNAL_SINE  // Uncomment to test DAC output with a pure 440 Hz sine wave
 /* USER CODE END PD */
@@ -102,9 +102,13 @@ int __io_putchar(int ch) {
 //static volatile uint8_t preset_save_req;   /* bit n = save preset n */
 static volatile uint8_t preset_load_req;   /* bit n = load preset n */
 Preset presets[NUM_PRESETS];
+effect preset_whammy_targets[NUM_PRESETS];
+bool preset_whammy_auto_enabled[NUM_PRESETS];
+bool live_whammy_auto_enabled = false;
 
 uint8_t chain_length = 0; // Current length of the effect chain
 effect_pair effect_chain[NUM_EFFECTS];
+volatile uint16_t pos = 0;
 
 volatile bool bypass_mode = false;
 int8_t active_preset_bank = -1; //-1 manual, 0-3 preset modes
@@ -123,6 +127,10 @@ void Clear_Live_Effects(void)
     {
         effect_chain[i].effect_params.enable = false;
     }
+
+    // NEW
+    whammy_set_target(E_BYPASS);
+    live_whammy_auto_enabled = false;
 
     active_preset_slot = -1;
     bypass_mode = false;
@@ -160,6 +168,9 @@ static void presets_init(void)
 
     for (int i = 0; i < NUM_PRESETS; i++)
     {
+        preset_whammy_targets[i] = E_BYPASS;
+        preset_whammy_auto_enabled[i] = false;
+
         save_preset(
             presets,
             i,
@@ -227,6 +238,9 @@ static void preset_service(void)
             chain_length = load_preset(
                 presets, slot, effect_chain);
 
+            whammy_set_target(preset_whammy_targets[slot]);
+            live_whammy_auto_enabled = preset_whammy_auto_enabled[slot];
+
             active_preset_slot = slot;
             bypass_mode = false;
 
@@ -248,7 +262,7 @@ void Process_audio(void)
     uint32_t t0 = DWT->CYCCNT;
 
     audio_read_block(half, effect_signal);
-    //whammy_update(effect_chain, chain_length);
+    whammy_update(effect_chain, chain_length);
     if (!bypass_mode || tuner_mode)
     {
         apply_effect_chain(
@@ -352,8 +366,6 @@ int main(void)
   /* USER CODE BEGIN 2 */
 #ifdef RELEASE
 
-  // Initialize whammy
-  //whammy_start();
 
   // Initialize LCD and LVGL
   LCD_LVGL_Init();
@@ -410,7 +422,7 @@ HAL_GPIO_WritePin(GPIOC, GPIO_PIN_2, true); // Codec
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
 /* UI / main loop: choose what the bar controls */
-whammy_set_target(E_PITCH);
+whammy_set_target(E_BYPASS);
 /* 	  Changing the chain from the main loop / UI while audio is running.
  *    apply_effect_chain() reads effect_chain[] and chain_length in PendSV, so
  *    edit them with interrupts off for the few microseconds the edit takes:
@@ -466,6 +478,8 @@ whammy_set_target(E_PITCH);
 		__set_PRIMASK(pm);
 	}
 #endif
+	  // Initialize whammy
+	  whammy_start();
 	audio_overruns =0;
   while (1)
   {
@@ -511,7 +525,7 @@ whammy_set_target(E_PITCH);
 	}
 
 #ifdef WHAMMY_CALIBRATE
-	uint16_t pos = whammy_raw();
+	pos = whammy_raw();
 #endif
 	__WFI(); // = HAL_Delay(1); but less power
 

@@ -9,12 +9,16 @@
 #include "pedal_type.h"
 #include "pedal_effect.h"
 #include "main.h"
+#include "whammy.h"
 
 extern uint8_t chain_length;
 extern effect_pair effect_chain[NUM_EFFECTS];
 extern Preset presets[NUM_PRESETS];
 extern volatile bool bypass_mode;
 extern int8_t active_preset_slot;
+extern effect preset_whammy_targets[NUM_PRESETS];
+extern bool preset_whammy_auto_enabled[NUM_PRESETS];
+extern bool live_whammy_auto_enabled;
 
 static int editing_slot = -1;
 
@@ -216,6 +220,8 @@ bool UI_Effects_SetPresetMode(uint8_t slot)
     chain_length = load_preset(
         presets, slot, effect_chain);
 
+    whammy_set_target(preset_whammy_targets[slot]);
+    live_whammy_auto_enabled = preset_whammy_auto_enabled[slot];
     active_preset_slot = slot;
     bypass_mode = false;
 
@@ -320,6 +326,37 @@ static void UI_MoveEffectToEnd(
     chain[length - 1] = temp;
 }
 
+// The editor uses the saved target for a lever, otherwise the current live target.
+static effect UI_Whammy_Target(void)
+{
+    return editing_slot >= 0 ? preset_whammy_targets[editing_slot]
+                             : whammy_get_target();
+}
+
+static bool UI_Whammy_AutoEnabled(void)
+{
+    return editing_slot >= 0 ? preset_whammy_auto_enabled[editing_slot]
+                             : live_whammy_auto_enabled;
+}
+
+static void UI_Whammy_Store(effect target, bool auto_enabled)
+{
+    if (editing_slot >= 0)
+    {
+        preset_whammy_targets[editing_slot] = target;
+        preset_whammy_auto_enabled[editing_slot] = auto_enabled;
+    }
+    live_whammy_auto_enabled = auto_enabled;
+    whammy_set_target(target);
+}
+
+// Manually disabling the assigned effect also releases the bar.
+static void UI_Whammy_OnDisabled(effect e)
+{
+    if (UI_Whammy_Target() == e)
+        UI_Whammy_Store(E_BYPASS, false);
+}
+
 static void UI_ToggleEffect(effect e)
 {
     uint32_t pm = __get_PRIMASK();
@@ -337,6 +374,8 @@ static void UI_ToggleEffect(effect e)
             bool enabled = !saved->effect_params.enable;
 
             saved->effect_params.enable = enabled;
+            if (!enabled)
+                UI_Whammy_OnDisabled(e);
 
             // Move enabled effect to end of saved chain
             if (enabled)
@@ -377,6 +416,8 @@ static void UI_ToggleEffect(effect e)
     if (index >= 0)
     {
         toggle_effect(effect_chain, index);
+        if (!effect_chain[index].effect_params.enable)
+            UI_Whammy_OnDisabled(e);
 
         // If just enabled, move to end of chain
         if (effect_chain[index].effect_params.enable)
@@ -398,6 +439,40 @@ static void UI_ToggleEffect(effect e)
             e, p, effect_chain, chain_length);
     }
 
+    __set_PRIMASK(pm);
+}
+
+// Assign a single existing DSP effect, never append a duplicate.
+// Effects enabled solely by the bar are disabled when it is released.
+static void UI_Whammy_Select(effect target)
+{
+    uint32_t pm = __get_PRIMASK();
+    __disable_irq();
+
+    effect old = UI_Whammy_Target();
+    bool old_auto = UI_Whammy_AutoEnabled();
+    if (target == old)
+    {
+        __set_PRIMASK(pm);
+        return;
+    }
+
+    bool auto_enabled = false;
+    if (target != E_BYPASS && !UI_IsEffectEnabled(target))
+    {
+        UI_ToggleEffect(target);
+        if (!UI_IsEffectEnabled(target))
+        {
+            __set_PRIMASK(pm);
+            return; // No available chain entry.
+        }
+        auto_enabled = true;
+    }
+
+    if (old != E_BYPASS && old_auto && UI_IsEffectEnabled(old))
+        UI_ToggleEffect(old);
+
+    UI_Whammy_Store(target, auto_enabled);
     __set_PRIMASK(pm);
 }
 
@@ -725,7 +800,12 @@ static lv_obj_t *effects_screen = NULL;
 //other screens tbh
 
 //Menu object
-static lv_obj_t *effect_items[6];
+// First five entries retain the original EffectMenu_t indices.
+#define EFFECT_ROW_WHAMMY 5
+#define EFFECT_ROW_BACK 6
+#define EFFECT_ROW_COUNT 7
+static lv_obj_t *effect_items[EFFECT_ROW_COUNT];
+static lv_obj_t *whammy_summary_label = NULL;
 static lv_group_t *effects_group = NULL;
 static lv_obj_t *effect_indicators[5];
 static lv_obj_t *effect_order_labels[5];
@@ -736,6 +816,7 @@ static const char *effect_names[] = {
 		"Delay",
 		"Pitch",
 		"Wah",
+		"Whammy",
 		"Back"
 };
 
@@ -761,15 +842,15 @@ static void UI_EffectsMenu_Init(void)
     effects_group = lv_group_create();
     lv_group_set_wrap(effects_group, false);
 
-    for (int i = 0; i < 6; i++)
+    for (int i = 0; i < EFFECT_ROW_COUNT; i++)
     {
         effect_items[i] = lv_button_create(effects_screen);
 
-        lv_obj_set_size(effect_items[i], 200, 34);
+        lv_obj_set_size(effect_items[i], 200, 29);
 
         lv_obj_align(
             effect_items[i], LV_ALIGN_TOP_MID,
-            0, 40 + i * 38);
+            0, 38 + i * 33);
 
         lv_obj_set_style_bg_color(
             effect_items[i], lv_color_hex(0x8582AB),
@@ -783,6 +864,8 @@ static void UI_EffectsMenu_Init(void)
 
         lv_label_set_text(label, effect_names[i]);
         lv_obj_center(label);
+        if (i == EFFECT_ROW_WHAMMY)
+            whammy_summary_label = label;
 
         // Effect ON/OFF indicator and order number
         if (i < ARRAY_SIZE(effects))
@@ -837,8 +920,106 @@ static void UI_EffectsMenu_Init(void)
     lv_group_focus_obj(effect_items[EFFECT_MENU_DISTORTION]);
 }
 
+#define WHAMMY_ROW_COUNT 7
+#define WHAMMY_ROW_BACK 6
+static lv_obj_t *whammy_screen = NULL;
+static lv_group_t *whammy_group = NULL;
+static lv_obj_t *whammy_items[WHAMMY_ROW_COUNT];
+static lv_obj_t *whammy_dots[WHAMMY_ROW_BACK];
+static bool whammy_menu_open = false;
+
+static const char *whammy_names[] = {
+    "Off", "Pitch", "Wah", "Distortion", "Reverb", "Delay", "Back"
+};
+static const effect whammy_targets[] = {
+    E_BYPASS, E_PITCH, E_WAH, E_DISTORTION, E_REVERB, E_DELAY
+};
+
+static const char *UI_Whammy_Name(effect target)
+{
+    for (int i = 0; i < WHAMMY_ROW_BACK; i++)
+        if (whammy_targets[i] == target)
+            return whammy_names[i];
+    return "Off";
+}
+
+static void UI_Whammy_Refresh(void)
+{
+    effect target = UI_Whammy_Target();
+    for (int i = 0; i < WHAMMY_ROW_BACK; i++)
+    {
+        if (whammy_targets[i] == target)
+            lv_obj_remove_flag(whammy_dots[i], LV_OBJ_FLAG_HIDDEN);
+        else
+            lv_obj_add_flag(whammy_dots[i], LV_OBJ_FLAG_HIDDEN);
+    }
+}
+
+static void UI_Whammy_Init(void)
+{
+    whammy_screen = lv_obj_create(NULL);
+    lv_obj_set_style_bg_color(whammy_screen, lv_color_hex(0x151D29), 0);
+    lv_obj_set_scrollable(whammy_screen, false);
+
+    lv_obj_t *title = lv_label_create(whammy_screen);
+    lv_label_set_text(title, "Whammy");
+    lv_obj_set_style_text_color(title, lv_color_hex(0xFFFFFF), 0);
+    lv_obj_align(title, LV_ALIGN_TOP_MID, 0, 10);
+
+    whammy_group = lv_group_create();
+    lv_group_set_wrap(whammy_group, false);
+    for (int i = 0; i < WHAMMY_ROW_COUNT; i++)
+    {
+        lv_obj_t *button = lv_button_create(whammy_screen);
+        whammy_items[i] = button;
+        lv_obj_set_size(button, 200, 29);
+        lv_obj_align(button, LV_ALIGN_TOP_MID, 0, 38 + i * 33);
+        lv_obj_set_style_bg_color(button, lv_color_hex(0x8582AB), LV_STATE_DEFAULT);
+        lv_obj_set_style_bg_color(button, lv_color_hex(0xA858C4), LV_STATE_FOCUSED);
+        lv_obj_t *label = lv_label_create(button);
+        lv_label_set_text(label, whammy_names[i]);
+        lv_obj_center(label);
+        if (i < WHAMMY_ROW_BACK)
+        {
+            lv_obj_t *dot = lv_obj_create(button);
+            whammy_dots[i] = dot;
+            lv_obj_set_size(dot, 10, 10);
+            lv_obj_align(dot, LV_ALIGN_RIGHT_MID, -8, 0);
+            lv_obj_set_style_radius(dot, LV_RADIUS_CIRCLE, 0);
+            lv_obj_set_style_border_width(dot, 0, 0);
+            lv_obj_set_style_pad_all(dot, 0, 0);
+            lv_obj_set_style_bg_opa(dot, LV_OPA_COVER, 0);
+            lv_obj_set_style_bg_color(dot, lv_color_hex(0x4ADE80), 0);
+            lv_obj_set_scrollable(dot, false);
+            lv_obj_set_clickable(dot, false);
+        }
+        lv_group_add_obj(whammy_group, button);
+    }
+}
+
+static void UI_Whammy_Open(void)
+{
+    effect target = UI_Whammy_Target();
+    whammy_menu_open = true;
+    UI_Whammy_Refresh();
+    lv_group_focus_obj(whammy_items[0]);
+    for (int i = 0; i < WHAMMY_ROW_BACK; i++)
+    {
+        if (whammy_targets[i] == target)
+        {
+            lv_group_focus_obj(whammy_items[i]);
+            break;
+        }
+    }
+    lv_screen_load(whammy_screen);
+}
+
 static void UI_Effects_UpdateIndicators(void)
 {
+    if (whammy_summary_label != NULL)
+        lv_label_set_text_fmt(whammy_summary_label, "Whammy: %s",
+                              UI_Whammy_Name(UI_Whammy_Target()));
+
     for (int i = 0; i < ARRAY_SIZE(effects); i++)
     {
         if (effect_indicators[i] == NULL)
@@ -876,10 +1057,12 @@ void UI_Effects_Init(void)
     UI_Effects_SetLiveMode();
 
     UI_EffectsMenu_Init();
+    UI_Whammy_Init();
 }
 
 lv_obj_t *UI_Effects_GetScreen(void)
 {
+    whammy_menu_open = false;
     UI_Effects_UpdateIndicators();
 
     return effects_screen;
@@ -887,13 +1070,50 @@ lv_obj_t *UI_Effects_GetScreen(void)
 
 void UI_Effects_Scroll(MenuDirection_t direction)
 {
-    if (effects_group == NULL)
+    lv_group_t *group = whammy_menu_open ? whammy_group : effects_group;
+    if (group == NULL)
         return;
 
     if (direction == MENU_DOWN)
-        lv_group_focus_next(effects_group);
+        lv_group_focus_next(group);
     else if (direction == MENU_UP)
-        lv_group_focus_prev(effects_group);
+        lv_group_focus_prev(group);
+}
+
+// Called before the normal Effects-menu Enter handling in ui.c.
+// No new Screen_t or EffectMenu_t values are needed.
+bool UI_Effects_HandleWhammyEnter(void)
+{
+    if (whammy_menu_open)
+    {
+        lv_obj_t *selected = lv_group_get_focused(whammy_group);
+        if (selected == whammy_items[WHAMMY_ROW_BACK])
+        {
+            lv_screen_load(UI_Effects_GetScreen());
+            lv_group_focus_obj(effect_items[EFFECT_ROW_WHAMMY]);
+        }
+        else
+        {
+            for (int i = 0; i < WHAMMY_ROW_BACK; i++)
+            {
+                if (selected == whammy_items[i])
+                {
+                    UI_Whammy_Select(whammy_targets[i]);
+                    UI_Whammy_Refresh();
+                    break;
+                }
+            }
+        }
+        return true;
+    }
+
+    if (effects_group != NULL &&
+        lv_group_get_focused(effects_group) == effect_items[EFFECT_ROW_WHAMMY])
+    {
+        UI_Whammy_Open();
+        return true;
+    }
+    return false;
 }
 
 EffectMenu_t UI_Effects_GetSelection(void)
@@ -903,7 +1123,8 @@ EffectMenu_t UI_Effects_GetSelection(void)
 
     lv_obj_t *selected = lv_group_get_focused(effects_group);
 
-    for (int i = 0; i < 6; i++)
+    // Only the original effect entries are returned as EffectMenu_t values.
+    for (int i = 0; i < EFFECT_ROW_WHAMMY; i++)
     {
         if (selected == effect_items[i])
             return (EffectMenu_t)i;

@@ -11,6 +11,9 @@
 #include "ui_presets.h"
 #include "ui_play.h"
 
+// Implemented in ui_effects.c; handles the Whammy submenu internally.
+extern bool UI_Effects_HandleWhammyEnter(void);
+
 extern volatile bool tuner_mode;
 extern int8_t active_preset_bank;
 extern int8_t active_preset_slot;
@@ -311,6 +314,9 @@ void UI_Menu_Enter(void)
 
         case SCREEN_EFFECTS:
         {
+            if (UI_Effects_HandleWhammyEnter())
+                break;
+
             EffectMenu_t selected =
                 UI_Effects_GetSelection();
 

@@ -7,6 +7,7 @@
 #include "ui_play.h"
 #include "pedal_type.h"
 #include "main.h"
+#include "whammy.h"
 
 extern uint8_t chain_length;
 extern effect_pair effect_chain[NUM_EFFECTS];
@@ -30,6 +31,8 @@ static lv_obj_t *effect_labels[PLAY_MAX_EFFECTS];
 static lv_obj_t *effect_dots[PLAY_MAX_EFFECTS];
 
 static lv_obj_t *clean_label;
+static lv_obj_t *whammy_label;
+static lv_obj_t *whammy_dot;
 
 static lv_obj_t *bypass_button;
 static lv_obj_t *bypass_label;
@@ -175,6 +178,42 @@ void UI_Play_Refresh(void)
             clean_label, LV_OBJ_FLAG_HIDDEN);
     }
 
+    // Display current whammy assignment
+    effect target = whammy_get_target();
+    bool target_enabled = false;
+
+    for (int i = 0; i < chain_length; i++)
+    {
+        if (target != E_BYPASS &&
+            effect_chain[i].effect_type == target &&
+            effect_chain[i].effect_params.enable &&
+            effect_chain[i].effect_params.settings != NULL)
+        {
+            target_enabled = true;
+            break;
+        }
+    }
+
+    const char *target_name = UI_Play_EffectName(target);
+
+    if (target == E_BYPASS || target_name[0] == '\0')
+        lv_label_set_text(whammy_label, "Whammy: Off");
+    else
+        lv_label_set_text_fmt(
+            whammy_label, "Whammy: %s", target_name);
+
+    bool whammy_active = target_enabled && !bypass_mode;
+
+    lv_obj_set_style_text_color(
+        whammy_label,
+        lv_color_hex(whammy_active ? 0xC084FC : 0x69717F),
+        0);
+
+    lv_obj_set_style_bg_color(
+        whammy_dot,
+        lv_color_hex(whammy_active ? 0x4ADE80 : 0x384153),
+        0);
+
     // Update bypass button based on operating mode
     if (active_preset_bank < 0)
     {
@@ -244,12 +283,12 @@ void UI_Play_Init(void)
     {
         effect_rows[i] = lv_obj_create(play_screen);
 
-        lv_obj_set_size(effect_rows[i], 200, 23);
+        lv_obj_set_size(effect_rows[i], 200, 21);
 
         lv_obj_align(
             effect_rows[i],
             LV_ALIGN_TOP_MID,
-            0, 73 + i * 27);
+            0, 70 + i * 23);
 
         lv_obj_set_style_bg_color(
             effect_rows[i],
@@ -319,6 +358,47 @@ void UI_Play_Init(void)
         clean_label, lv_color_hex(0xCBD5E1), 0);
 
     lv_obj_center(clean_label);
+
+    // Whammy indicator
+    lv_obj_t *whammy_row = lv_obj_create(play_screen);
+
+    lv_obj_set_size(whammy_row, 200, 23);
+    lv_obj_align(whammy_row, LV_ALIGN_TOP_MID, 0, 188);
+
+    lv_obj_set_style_bg_color(
+        whammy_row, lv_color_hex(0x293344), 0);
+
+    lv_obj_set_style_border_width(whammy_row, 0, 0);
+    lv_obj_set_style_radius(whammy_row, 5, 0);
+    lv_obj_set_style_pad_all(whammy_row, 0, 0);
+    lv_obj_set_scrollable(whammy_row, false);
+
+    // Whammy assignment label
+    whammy_label = lv_label_create(whammy_row);
+
+    lv_label_set_text(whammy_label, "Whammy: Off");
+
+    lv_obj_set_style_text_color(
+        whammy_label, lv_color_hex(0x69717F), 0);
+
+    lv_obj_align(
+        whammy_label, LV_ALIGN_LEFT_MID, 10, 0);
+
+    // Whammy status dot
+    whammy_dot = lv_obj_create(whammy_row);
+
+    lv_obj_set_size(whammy_dot, 10, 10);
+    lv_obj_set_style_radius(whammy_dot, LV_RADIUS_CIRCLE, 0);
+    lv_obj_set_style_border_width(whammy_dot, 0, 0);
+    lv_obj_set_style_bg_opa(whammy_dot, LV_OPA_COVER, 0);
+
+    lv_obj_set_style_bg_color(
+        whammy_dot, lv_color_hex(0x384153), 0);
+
+    lv_obj_align(
+        whammy_dot, LV_ALIGN_RIGHT_MID, -10, 0);
+
+    lv_obj_set_scrollable(whammy_dot, false);
 
     // Encoder navigation group
     play_group = lv_group_create();
