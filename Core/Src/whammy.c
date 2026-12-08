@@ -113,13 +113,38 @@ void whammy_update(effect_pair *chain, uint8_t chain_length)
     float lo = (float)w_lo, hi = (float)w_hi;
     float span = hi - lo;
     if (span < 1.0f) return;                       /* not calibrated */
-    float x = ((float)raw - lo) / span;
+    float center_lo = 26000.0f;
+    float center_hi = 32000.0f;
+
+    if (lo >= center_lo || hi <= center_hi)
+        return;
+
+    float x;
+
+    if (raw < center_lo)
+    {
+        x = 0.5f * ((float)raw - lo) / (center_lo - lo);
+    }
+    else if (raw > center_hi)
+    {
+        x = 0.5f + 0.5f *
+            ((float)raw - center_hi) / (hi - center_hi);
+    }
+    else
+    {
+        x = 0.5f;
+    }
     x = x < 0.0f ? 0.0f : (x > 1.0f ? 1.0f : x);
 #if WHAMMY_INVERT
     x = 1.0f - x;
 #endif
     if (!w_primed) { w_pos = x; w_applied = x; w_primed = true; }
     else           w_pos += (x - w_pos) * WHAMMY_FILTER;
+
+    if (x == 0.5f && fabsf(w_pos - 0.5f) < 0.005f)
+    {
+        w_pos = 0.5f;
+    }
 
     /* 3. find the target effect and its settings in the chain */
     effect tgt = w_target;
@@ -163,7 +188,12 @@ void whammy_update(effect_pair *chain, uint8_t chain_length)
     }
 
     /* 5. only write when the bar actually moved */
-    if (fabsf(w_pos - w_applied) < WHAMMY_DEADBAND) return;
+    if (fabsf(w_pos - w_applied) < WHAMMY_DEADBAND &&
+        !(w_pos == 0.5f && w_applied != 0.5f))
+    {
+        return;
+    }
+
     w_applied = w_pos;
-    *dst = to_param(m, w_pos);                      /* one float store: atomic */
+    *dst = to_param(m, w_pos);                     /* one float store: atomic */
 }

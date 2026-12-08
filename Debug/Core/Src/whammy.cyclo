@@ -4,4 +4,4 @@
 ../Core/Src/whammy.c:65:6:whammy_set_range	1
 ../Core/Src/whammy.c:71:10:whammy_raw	1
 ../Core/Src/whammy.c:72:10:whammy_position	1
-../Core/Src/whammy.c:99:6:whammy_update	39
+../Core/Src/whammy.c:99:6:whammy_update	49
