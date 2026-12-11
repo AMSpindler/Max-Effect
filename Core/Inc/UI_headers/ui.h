@@ -42,10 +42,17 @@ void UI_MainMenu_Init(void);
 void UI_LoopMenu_Init(void);
 void UI_PresetsMenu_Init(void);
 
+void UI_MainMenu_Refresh(void);
+void UI_Home_Refresh(void);
+
 //Navigation
 void UI_Menu_Scroll(MenuDirection_t direction);
 void UI_SetScreen(Screen_t screen);
 void UI_Menu_Enter(void);
+void UI_Menu_Back(void);          // encoder held: one level back
 Screen_t UI_GetScreen(void);
+
+// A lever loaded a preset slot: refresh screens + show a toast.
+void UI_Notify_PresetLoaded(uint8_t slot);
 
 #endif /* INC_UI_H_ */

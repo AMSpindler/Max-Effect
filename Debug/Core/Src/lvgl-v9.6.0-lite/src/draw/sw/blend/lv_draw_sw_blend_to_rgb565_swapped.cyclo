@@ -1,5 +1,0 @@
-../Core/Src/lvgl-v9.6.0-lite/src/draw/sw/blend/lv_draw_sw_blend_to_rgb565_swapped.c:1215:35:rgb888_image_blend	53
-../Core/Src/lvgl-v9.6.0-lite/src/draw/sw/blend/lv_draw_sw_blend_to_rgb565_swapped.c:523:35:i1_image_blend	69
-../Core/Src/lvgl-v9.6.0-lite/src/draw/sw/blend/lv_draw_sw_blend_to_rgb565_swapped.c:649:35:al88_image_blend	57
-../Core/Src/lvgl-v9.6.0-lite/src/draw/sw/blend/lv_draw_sw_blend_to_rgb565_swapped.c:276:28:lv_draw_sw_blend_color_to_rgb565_swapped	83
-../Core/Src/lvgl-v9.6.0-lite/src/draw/sw/blend/lv_draw_sw_blend_to_rgb565_swapped.c:466:28:lv_draw_sw_blend_image_to_rgb565_swapped	320

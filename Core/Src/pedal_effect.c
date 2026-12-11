@@ -341,7 +341,8 @@ void apply_distortion(int16_t* signal, params p)
  *
  * settings[0] = feedback / room size, 0.7 .. 0.98 (clamped to REVERB_MAX_G)
  * settings[1] = damping, 0.1 .. 0.5
- * Output = dry * REVERB_DRY + wet * REVERB_WET (see effect_utl.h).
+ * settings[2] = mix, 0 .. 1 (0 = all dry, 1 = all wet; equal-power crossfade)
+ * settings[3] = gain, dB, 0 .. 60 (output level)
  * ==================================================================== */
 
 /* Canonical Freeverb 44.1 kHz delays scaled to 48 kHz. */
@@ -418,6 +419,11 @@ void apply_reverb(int16_t* signal, params p)
     const float damp = reverb_state.damp;
     const float g    = reverb_state.g;
 
+    struct sincos mix = fastsincos(clampf(p.settings[2], 0.0f, 1.0f) * 0.25f);
+    const float level = db_to_level(clampf(p.settings[3], 0.0f, 60.0f));
+    const float dry_g = mix.cos * level;
+    const float wet_g = mix.sin * REVERB_SCALEWET * level;
+
     for (int i = 0; i < n; ++i) {
         float in    = signal[i] * INV_32768;
         float input = in * REVERB_FIXEDGAIN;
@@ -452,7 +458,7 @@ void apply_reverb(int16_t* signal, params p)
             wet = buf - wet;
         }
 
-        float out = in * p.settings[2] + wet * REVERB_SCALEWET * p.settings[3];
+        float out = in * dry_g + wet * wet_g;
         signal[i] = sat16(out * 32767.0f);
 
         audio_sample_count++;      /* exactly once per sample */
@@ -681,7 +687,7 @@ void apply_delay(int16_t* signal, params p)
 /* ======================================================================
  * Pitch shift (two crossfaded, sweeping read heads)
  *
- * settings[0] = octave shift, -2 .. 2   (continuous: it can be moved while
+ * settings[0] = octave shift, -1 .. 1   (PITCH_MAX_OCT; continuous: it can be moved while
  *               playing, e.g. by the whammy bar)
  * settings[1] = feedback / decay, 0 .. 1  (limited to 0.9)
  *
@@ -725,7 +731,7 @@ static inline float pitch_d_start(float step)
 
 static void pitch_apply(const params *p)
 {
-    pitch.oct_tgt  = clampf(p->settings[0], -2.0f, 2.0f);
+    pitch.oct_tgt  = clampf(p->settings[0], -PITCH_MAX_OCT, PITCH_MAX_OCT);
     pitch.feedback = clampf(p->settings[1], 0.0f, 0.9f);
     pitch.oct_set  = p->settings[0];
     pitch.fb_set   = p->settings[1];
@@ -829,6 +835,8 @@ void apply_pitch_shift(int16_t* signal, params p)
  * Wah
  *
  * settings[0] = pedal position, 0 .. 100 (log sweep WAH_MIN_FREQ..WAH_MAX_FREQ)
+ * settings[1] = mix, 0 .. 1 (0 = all dry, 1 = all wah; equal-power crossfade)
+ * settings[2] = gain, dB, 0 .. 60 (output level, before the soft clip)
  *
  * Virtual-analog Crybaby: Chamberlin state-variable filter, 2x oversampled,
  * resonant band-pass mixed with the dry signal, then a monotonic soft clip.
@@ -885,6 +893,11 @@ void apply_wah(int16_t* signal, params p)
 
     const float q = 1.0f / WAH_Q;        /* damping */
 
+    struct sincos mix = fastsincos(clampf(p.settings[1], 0.0f, 1.0f) * 0.25f);
+    const float level = db_to_level(clampf(p.settings[2], 0.0f, 60.0f));
+    const float dry_g = mix.cos * level;
+    const float wet_g = mix.sin * level;
+
     for (int i = 0; i < n; i++) {
         float in = signal[i] * INV_32768;
         f += df;
@@ -897,7 +910,7 @@ void apply_wah(int16_t* signal, params p)
         wah.bp += f * hp;
         wah.lp += f * wah.bp;
 
-        float out = p.settings[1] * in + p.settings[2] * wah.bp;
+        float out = dry_g * in + wet_g * wah.bp;
 
         /* monotonic soft clip: y = x - 4x^3/27 rises smoothly to 1.0 at
          * x = 1.5 and never folds back */
@@ -1104,17 +1117,20 @@ static const uint8_t effect_n_settings[N_EFFECT_TYPES] = {
     3,  /* E_WAH        */
 };
 
-/* The live settings array of each effect type.
- *  Effectively default values
- */
-static float live_settings[N_EFFECT_TYPES][PEDAL_MAX_SETTINGS] = {
-    { 0.0f },
-    { 30.0f, -22.0f },
-    { 0.75f, 0.25f, 0.8f, 0.5f },
-    { 0.5f, 0.3f, 250.0f, 0.8f, 1739.25f, 0.0f },
-    { 0.0f, 0.0f },
-    { 0.5f, 0.21f, 0.8f },
-};
+/* Default values of each effect type (start-up sound and blank presets). */
+#define DEFAULT_SETTINGS {                              \
+    { 0.0f },                                           \
+    { 30.0f, -22.0f },                                  \
+    { 0.75f, 0.25f, 0.50f, 0.0f },                      \
+    { 0.5f, 0.3f, 250.0f, 0.8f, 1739.25f, 0.0f },       \
+    { 0.0f, 0.0f },                                     \
+    { 0.5f, 0.85f, 0.0f },                              \
+}
+
+static const float default_settings[N_EFFECT_TYPES][PEDAL_MAX_SETTINGS] = DEFAULT_SETTINGS;
+
+/* The live settings array of each effect type (starts at the defaults). */
+static float live_settings[N_EFFECT_TYPES][PEDAL_MAX_SETTINGS] = DEFAULT_SETTINGS;
 
 float *pedal_settings(effect e)
 {
@@ -1146,6 +1162,26 @@ void save_preset(Preset* presets, uint8_t loc, effect_pair* effect_chain, uint8_
     }
     presets[loc].chain  = s->chain;
     presets[loc].length = chain_length;
+}
+
+// Reset a preset to blank: every effect, disabled, at its default values.
+// (Uses the defaults, not the live values, which hold whatever played last.)
+void preset_clear(Preset* presets, uint8_t loc)
+{
+    static const effect order[NUM_EFFECTS] = {
+        E_DISTORTION, E_REVERB, E_DELAY, E_PITCH, E_WAH
+    };
+
+    effect_pair chain[NUM_EFFECTS];
+
+    for (uint8_t i = 0; i < NUM_EFFECTS; i++) {
+        chain[i].effect_type = order[i];
+        chain[i].effect_params.enable = false;
+        /* save_preset only reads the values (it copies them) */
+        chain[i].effect_params.settings = (float *)default_settings[order[i]];
+    }
+
+    save_preset(presets, loc, chain, NUM_EFFECTS);
 }
 
 /* An effect that is no longer in the chain is never called again, so it never

@@ -1,5 +1,0 @@
-../Core/Inc/FFT-implementation-in-C-reduced/algorithms/dft/naive_dft.c:55:6:naive_dft.part.0	6
-../Core/Inc/FFT-implementation-in-C-reduced/algorithms/dft/naive_dft.c:55:6:naive_dft	3
-../Core/Inc/FFT-implementation-in-C-reduced/algorithms/dft/naive_dft.c:104:6:dft_forward	3
-../Core/Inc/FFT-implementation-in-C-reduced/algorithms/dft/naive_dft.c:113:6:dft_inverse	3
-../Core/Inc/FFT-implementation-in-C-reduced/algorithms/dft/naive_dft.c:132:16:count_dft_operations	1

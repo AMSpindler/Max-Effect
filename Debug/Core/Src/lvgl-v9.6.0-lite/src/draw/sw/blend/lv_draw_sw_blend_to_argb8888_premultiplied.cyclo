@@ -1,3 +1,0 @@
-../Core/Src/lvgl-v9.6.0-lite/src/draw/sw/blend/lv_draw_sw_blend_to_argb8888_premultiplied.c:447:35:rgb888_image_blend	78
-../Core/Src/lvgl-v9.6.0-lite/src/draw/sw/blend/lv_draw_sw_blend_to_argb8888_premultiplied.c:126:28:lv_draw_sw_blend_color_to_argb8888_premultiplied	54
-../Core/Src/lvgl-v9.6.0-lite/src/draw/sw/blend/lv_draw_sw_blend_to_argb8888_premultiplied.c:230:28:lv_draw_sw_blend_image_to_argb8888_premultiplied	178

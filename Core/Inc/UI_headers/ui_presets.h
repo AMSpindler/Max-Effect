@@ -22,6 +22,9 @@ void UI_Presets_Scroll(MenuDirection_t direction);
 
 int UI_Presets_Enter(void);
 
+// Hold-to-go-back: detail -> levers -> banks; returns PRESET_EXIT on the bank list.
+int UI_Presets_Back(void);
+
 lv_obj_t *UI_Presets_GetScreen(void);
 
 

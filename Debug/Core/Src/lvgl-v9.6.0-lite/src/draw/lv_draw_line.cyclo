@@ -1,4 +1,0 @@
-../Core/Src/lvgl-v9.6.0-lite/src/draw/lv_draw_line.c:36:28:lv_draw_line_dsc_init	2
-../Core/Src/lvgl-v9.6.0-lite/src/draw/lv_draw_line.c:47:22:lv_draw_task_get_line_dsc	3
-../Core/Src/lvgl-v9.6.0-lite/src/draw/lv_draw_line.c:54:28:lv_draw_line	14
-../Core/Src/lvgl-v9.6.0-lite/src/draw/lv_draw_line.c:135:6:lv_draw_line_iterate	10

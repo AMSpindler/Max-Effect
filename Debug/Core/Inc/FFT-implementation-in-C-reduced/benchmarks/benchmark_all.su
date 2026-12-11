@@ -1,7 +1,0 @@
-../Core/Inc/FFT-implementation-in-C-reduced/benchmarks/benchmark_all.c:67:6:compute_reference_fft	16	static
-../Core/Inc/FFT-implementation-in-C-reduced/benchmarks/benchmark_all.c:79:6:compute_error_metrics	40	static
-../Core/Inc/FFT-implementation-in-C-reduced/benchmarks/benchmark_all.c:94:20:run_single_benchmark	144	static
-../Core/Inc/FFT-implementation-in-C-reduced/benchmarks/benchmark_all.c:167:6:generate_test_signal	64	static
-../Core/Inc/FFT-implementation-in-C-reduced/benchmarks/benchmark_all.c:189:6:print_results_table	64	static
-../Core/Inc/FFT-implementation-in-C-reduced/benchmarks/benchmark_all.c:214:6:analyze_best_implementations	64	static
-../Core/Inc/FFT-implementation-in-C-reduced/benchmarks/benchmark_all.c:240:6:analyze_scaling	72	static

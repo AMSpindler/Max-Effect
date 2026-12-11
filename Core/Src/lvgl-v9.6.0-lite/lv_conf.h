@@ -56,7 +56,7 @@
 
 #if LV_USE_STDLIB_MALLOC == LV_STDLIB_BUILTIN
 /** Size of the pool `lv_malloc()` allocates from. Needs to be at least 2kB (2048). */
-#define LV_MEM_SIZE 65536
+#define LV_MEM_SIZE (256 * 1024)
 
 /** Place the pool at a fixed address instead of allocating it as a normal array.
  *  0: unused.
@@ -231,34 +231,34 @@
 #define LV_DRAW_SW_SUPPORT_RGB565 1
 
 /** RGB565 swapped */
-#define LV_DRAW_SW_SUPPORT_RGB565_SWAPPED 1
+#define LV_DRAW_SW_SUPPORT_RGB565_SWAPPED 0
 
 /** RGB565A8 */
-#define LV_DRAW_SW_SUPPORT_RGB565A8 1
+#define LV_DRAW_SW_SUPPORT_RGB565A8 0
 
 /** RGB888 */
 #define LV_DRAW_SW_SUPPORT_RGB888 1
 
 /** XRGB8888 */
-#define LV_DRAW_SW_SUPPORT_XRGB8888 1
+#define LV_DRAW_SW_SUPPORT_XRGB8888 0
 
 /** ARGB8888 */
 #define LV_DRAW_SW_SUPPORT_ARGB8888 1
 
 /** ARGB8888 premultiplied */
-#define LV_DRAW_SW_SUPPORT_ARGB8888_PREMULTIPLIED 1
+#define LV_DRAW_SW_SUPPORT_ARGB8888_PREMULTIPLIED 0
 
 /** L8 */
-#define LV_DRAW_SW_SUPPORT_L8 1
+#define LV_DRAW_SW_SUPPORT_L8 0
 
 /** AL88 */
-#define LV_DRAW_SW_SUPPORT_AL88 1
+#define LV_DRAW_SW_SUPPORT_AL88 0
 
 /** A8 */
 #define LV_DRAW_SW_SUPPORT_A8 1
 
 /** I1 */
-#define LV_DRAW_SW_SUPPORT_I1 1
+#define LV_DRAW_SW_SUPPORT_I1 0
 
 #if LV_DRAW_SW_SUPPORT_I1
 /** Pixels brighter than this luminance become active (set) when rendering to I1. */
@@ -852,7 +852,7 @@
 
 #if LV_USE_THEME_DEFAULT
 /** Dark mode */
-#define LV_THEME_DEFAULT_DARK 0
+#define LV_THEME_DEFAULT_DARK 1
 
 /** Grow on press */
 #define LV_THEME_DEFAULT_GROW 1
@@ -878,7 +878,7 @@
 #define LV_USE_FLEX 1
 
 /** Arrange children in rows and columns, similar to Grid in CSS. */
-#define LV_USE_GRID 1
+#define LV_USE_GRID 0
 
 
 
@@ -1229,13 +1229,13 @@
 #define LV_USE_3DTEXTURE 0
 
 /** Animated image */
-#define LV_USE_ANIMIMG 1
+#define LV_USE_ANIMIMG 0
 
 /** Arc */
-#define LV_USE_ARC 1
+#define LV_USE_ARC 0
 
 /** Arc label */
-#define LV_USE_ARCLABEL 1
+#define LV_USE_ARCLABEL 0
 
 /** Bar */
 #define LV_USE_BAR 1
@@ -1250,10 +1250,10 @@
 #define LV_USE_BUTTON 1
 
 /** Button matrix */
-#define LV_USE_BUTTONMATRIX 1
+#define LV_USE_BUTTONMATRIX 0
 
 /** Calendar */
-#define LV_USE_CALENDAR 1
+#define LV_USE_CALENDAR 0
 
 #if LV_USE_CALENDAR
 /** Week starts on Monday */
@@ -1331,19 +1331,19 @@
  *
  *  Enable: LV_USE_IMAGE
  */
-#define LV_USE_CANVAS 1
+#define LV_USE_CANVAS 0
 
 /** Chart */
-#define LV_USE_CHART 1
+#define LV_USE_CHART 0
 
 /** Checkbox */
-#define LV_USE_CHECKBOX 1
+#define LV_USE_CHECKBOX 0
 
 /** Dropdown
  *
  *  Enable: LV_USE_LABEL
  */
-#define LV_USE_DROPDOWN 1
+#define LV_USE_DROPDOWN 0
 
 /** Decodes images and plays videos with FFmpeg. It supports all major image
  *  formats, so do not enable other image decoders together with it.
@@ -1395,7 +1395,7 @@
 #define LV_USE_IMAGE 1
 
 /** Image button */
-#define LV_USE_IMAGEBUTTON 1
+#define LV_USE_IMAGEBUTTON 0
 
 /** Chinese input method that converts Pinyin typed on a keyboard widget
  *  into Chinese characters.
@@ -1425,7 +1425,7 @@
 #endif /*LV_USE_IME_PINYIN*/
 
 /** Keyboard */
-#define LV_USE_KEYBOARD 1
+#define LV_USE_KEYBOARD 0
 
 /** Label */
 #define LV_USE_LABEL 1
@@ -1445,13 +1445,13 @@
 #endif /*LV_USE_LABEL*/
 
 /** LED */
-#define LV_USE_LED 1
+#define LV_USE_LED 0
 
 /** Line */
 #define LV_USE_LINE 1
 
 /** List */
-#define LV_USE_LIST 1
+#define LV_USE_LIST 0
 
 #if LV_USE_THORVG
 /** Plays Lottie JSON animations using the ThorVG Lottie parser.
@@ -1463,13 +1463,13 @@
 #endif /*LV_USE_THORVG*/
 
 /** Menu */
-#define LV_USE_MENU 1
+#define LV_USE_MENU 0
 
 /** Message box
  *
  *  Enable: LV_USE_LABEL
  */
-#define LV_USE_MSGBOX 1
+#define LV_USE_MSGBOX 0
 
 /** QR code
  *
@@ -1484,7 +1484,7 @@
  *
  *  Enable: LV_USE_LABEL
  */
-#define LV_USE_ROLLER 1
+#define LV_USE_ROLLER 0
 
 /** Scale */
 #define LV_USE_SCALE 1
@@ -1493,10 +1493,10 @@
  *
  *  Enable: LV_USE_BAR
  */
-#define LV_USE_SLIDER 1
+#define LV_USE_SLIDER 0
 
 /** Span */
-#define LV_USE_SPAN 1
+#define LV_USE_SPAN 0
 
 #if LV_USE_SPAN
 /** Maximum number of span descriptors */
@@ -1505,10 +1505,10 @@
 #endif /*LV_USE_SPAN*/
 
 /** Spinbox */
-#define LV_USE_SPINBOX 1
+#define LV_USE_SPINBOX 0
 
 /** Spinner */
-#define LV_USE_SPINNER 1
+#define LV_USE_SPINNER 0
 
 /** Switch */
 #define LV_USE_SWITCH 1
@@ -1517,7 +1517,7 @@
  *
  *  Enable: LV_USE_LABEL
  */
-#define LV_USE_TEXTAREA 1
+#define LV_USE_TEXTAREA 0
 
 #if LV_USE_TEXTAREA
 /** Default password show time (ms) */
@@ -1526,16 +1526,16 @@
 #endif /*LV_USE_TEXTAREA*/
 
 /** Table */
-#define LV_USE_TABLE 1
+#define LV_USE_TABLE 0
 
 /** Tabview */
-#define LV_USE_TABVIEW 1
+#define LV_USE_TABVIEW 0
 
 /** Tileview */
-#define LV_USE_TILEVIEW 1
+#define LV_USE_TILEVIEW 0
 
 /** Window */
-#define LV_USE_WIN 1
+#define LV_USE_WIN 0
 
 
 

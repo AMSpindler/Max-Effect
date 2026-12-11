@@ -1,6 +1,0 @@
-../Core/Inc/FFT-implementation-in-C-reduced/algorithms/core/split_radix.c:23:13:split_radix_iterative	19
-../Core/Inc/FFT-implementation-in-C-reduced/algorithms/core/split_radix.c:58:6:split_radix_fft	4
-../Core/Inc/FFT-implementation-in-C-reduced/algorithms/core/split_radix.c:73:6:fft_split_radix	2
-../Core/Inc/FFT-implementation-in-C-reduced/algorithms/core/split_radix.c:77:6:ifft_split_radix	1
-../Core/Inc/FFT-implementation-in-C-reduced/algorithms/core/split_radix.c:87:12:count_split_radix_ops	3
-../Core/Inc/FFT-implementation-in-C-reduced/algorithms/core/split_radix.c:99:12:count_radix2_ops	4

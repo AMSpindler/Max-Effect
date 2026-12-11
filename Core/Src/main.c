@@ -29,6 +29,9 @@
 #include "whammy.h"
 #include "ui_effects.h"
 #include "ui_play.h"
+#include "factory_presets.h"
+#include "battery.h"
+#include "preset_storage.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -41,7 +44,7 @@
  #define RELEASE
 #define _DEBUG_
 //#define PEDAL_EFFECTS
-#define WHAMMY_CALIBRATE
+//#define WHAMMY_CALIBRATE
 // #define SCREEN
 //#define TEST_INTERNAL_SINE  // Uncomment to test DAC output with a pure 440 Hz sine wave
 /* USER CODE END PD */
@@ -138,46 +141,50 @@ void Clear_Live_Effects(void)
     __set_PRIMASK(pm);
 }
 
-static void presets_init(void)
+/* Reset all 6 lever presets of a user bank to blank (the factory bank is
+ * read only).  If one of them is playing, the live sound is cleared too;
+ * the bank stays on.  The flash copy follows via Preset_Storage_Service. */
+void Clear_Preset_Bank(uint8_t bank)
 {
-    effect_pair initial_chain[NUM_EFFECTS];
-    uint8_t length = 0;
+    if (bank >= NUM_PRESET_BANKS)
+        return;
 
-    const effect types[] = {
-        E_DISTORTION,
-        E_REVERB,
-        E_DELAY,
-        E_PITCH,
-        E_WAH
-    };
+    uint8_t first = bank * NUM_LEVER_INPUTS;
 
-    for (int i = 0; i < 5; i++)
+    for (uint8_t i = 0; i < NUM_LEVER_INPUTS; i++)
     {
-        params p = {
-            .enable = false,
-            .settings = pedal_settings(types[i])
-        };
-
-        length = append_effect(
-            types[i],
-            p,
-            initial_chain,
-            length
-        );
+        preset_clear(presets, first + i);
+        preset_whammy_targets[first + i] = E_BYPASS;
+        preset_whammy_auto_enabled[first + i] = false;
     }
 
-    for (int i = 0; i < NUM_PRESETS; i++)
+    if (active_preset_slot >= first &&
+        active_preset_slot < first + NUM_LEVER_INPUTS)
+    {
+        Clear_Live_Effects();
+    }
+}
+
+static void presets_init(void)
+{
+    // Blank user banks; the factory bank is filled below
+    for (int i = 0; i < NUM_PRESET_BANKS * NUM_LEVER_INPUTS; i++)
     {
         preset_whammy_targets[i] = E_BYPASS;
         preset_whammy_auto_enabled[i] = false;
 
-        save_preset(
-            presets,
-            i,
-            initial_chain,
-            length
-        );
+        preset_clear(presets, i);
     }
+
+    factory_presets_init();
+
+    // Restore the user banks saved in flash (keeps the blanks on first boot)
+    if (Preset_Storage_Load())
+        UI_MainMenu_Refresh();   // the UI was built before presets existed
+
+    // Booting with a bank on: keep the (default) manual sound for bank-off
+    if (active_preset_bank >= 0)
+        UI_Effects_StashManual();
 }
 
 static inline void preset_request(volatile uint8_t *req, uint8_t n, uint32_t *last)
@@ -214,6 +221,30 @@ void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
         preset_request(&preset_load_req, 5, &last[5]);
 }
 
+/* Load a saved preset slot into the live chain and play it.
+ * Call from the main loop, never from an interrupt. */
+static void Load_Preset_Slot(uint8_t slot)
+{
+    if (slot >= NUM_PRESETS)
+        return;
+
+    uint32_t pm = __get_PRIMASK();
+    __disable_irq();
+
+    chain_length = load_preset(
+        presets, slot, effect_chain);
+
+    whammy_set_target(preset_whammy_targets[slot]);
+    live_whammy_auto_enabled = preset_whammy_auto_enabled[slot];
+
+    active_preset_slot = slot;
+    bypass_mode = false;
+
+    __set_PRIMASK(pm);
+
+    UI_Notify_PresetLoaded(slot);
+}
+
 /* Call from the main loop. */
 static void preset_service(void)
 {
@@ -229,25 +260,8 @@ static void preset_service(void)
     {
         if (requests & (1U << i))
         {
-            uint8_t slot =
-                active_preset_bank * NUM_LEVER_INPUTS + i;
-
-            uint32_t pm = __get_PRIMASK();
-            __disable_irq();
-
-            chain_length = load_preset(
-                presets, slot, effect_chain);
-
-            whammy_set_target(preset_whammy_targets[slot]);
-            live_whammy_auto_enabled = preset_whammy_auto_enabled[slot];
-
-            active_preset_slot = slot;
-            bypass_mode = false;
-
-            __set_PRIMASK(pm);
-
-            UI_Effects_RefreshLive();
-            UI_Play_Refresh();
+            Load_Preset_Slot(
+                active_preset_bank * NUM_LEVER_INPUTS + i);
         }
     }
 }
@@ -379,6 +393,9 @@ int main(void)
   // Initialize rotary encoder
   Encoder_Init();
 
+  // Battery sense (ADC1 injected channel); must be before whammy_start()
+  battery_init();
+
   pedal_effects_init();
   presets_init();
 // Allow power rail and capacitor charge settling
@@ -487,6 +504,7 @@ whammy_set_target(E_BYPASS);
 
     /* USER CODE BEGIN 3 */
 	  preset_service();
+	  Preset_Storage_Service();   // writes changed presets to flash
 	  if (tuner_frame_ready())
 				  tuner_process(tune_signal);   /* FFT + UI, never in the audio interrupt */
 
@@ -508,6 +526,10 @@ whammy_set_target(E_BYPASS);
 
 		case ENCODER_PRESSED:
 			UI_Menu_Enter();
+			break;
+
+		case ENCODER_LONG_PRESS:
+			UI_Menu_Back();
 			break;
 
 		default:

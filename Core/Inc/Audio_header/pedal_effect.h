@@ -67,6 +67,7 @@ void tuner_process(complex_t *tune_signal);
 #endif
 #define PEDAL_MAX_SETTINGS 6
 void save_preset(Preset* presets, uint8_t loc, effect_pair* effect_chain, uint8_t chain_length);
+void preset_clear(Preset* presets, uint8_t loc);   /* blank: all effects off, defaults */
 uint8_t load_preset(Preset* presets, uint8_t loc, effect_pair* effect_chain);
 
 /* The settings array each effect type uses after a preset load (one per

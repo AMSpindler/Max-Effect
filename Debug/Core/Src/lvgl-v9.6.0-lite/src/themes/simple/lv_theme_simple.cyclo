@@ -1,5 +1,0 @@
-../Core/Src/lvgl-v9.6.0-lite/src/themes/simple/lv_theme_simple.c:220:13:theme_apply	36
-../Core/Src/lvgl-v9.6.0-lite/src/themes/simple/lv_theme_simple.c:145:14:lv_theme_simple_init	24
-../Core/Src/lvgl-v9.6.0-lite/src/themes/simple/lv_theme_simple.c:178:6:lv_theme_simple_is_inited	2
-../Core/Src/lvgl-v9.6.0-lite/src/themes/simple/lv_theme_simple.c:185:14:lv_theme_simple_get	2
-../Core/Src/lvgl-v9.6.0-lite/src/themes/simple/lv_theme_simple.c:194:6:lv_theme_simple_deinit	4

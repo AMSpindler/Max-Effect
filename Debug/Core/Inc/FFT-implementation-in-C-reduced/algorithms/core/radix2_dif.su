@@ -1,4 +1,0 @@
-../Core/Inc/FFT-implementation-in-C-reduced/algorithms/core/radix2_dif.c:15:6:radix2_dif_fft.part.0	112	static
-../Core/Inc/FFT-implementation-in-C-reduced/algorithms/core/radix2_dif.c:15:6:radix2_dif_fft	8	static
-../Core/Inc/FFT-implementation-in-C-reduced/algorithms/core/radix2_dif.c:62:6:fft_radix2_dif	8	static
-../Core/Inc/FFT-implementation-in-C-reduced/algorithms/core/radix2_dif.c:66:6:ifft_radix2_dif	8	static

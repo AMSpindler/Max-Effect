@@ -14,8 +14,11 @@ typedef enum{
 	ENCODER_NONE,
 	ENCODER_CW,
 	ENCODER_CCW,
-	ENCODER_PRESSED
+	ENCODER_PRESSED,      // short press, sent on release
+	ENCODER_LONG_PRESS    // button held >= ENCODER_LONG_PRESS_MS (sent once, while held)
 } EncoderEvent_t;
+
+#define ENCODER_LONG_PRESS_MS 600
 
 void Encoder_Init(void);
 

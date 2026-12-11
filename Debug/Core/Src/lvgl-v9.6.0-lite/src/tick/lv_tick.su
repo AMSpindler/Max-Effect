@@ -1,8 +1,0 @@
-../Core/Src/lvgl-v9.6.0-lite/src/tick/lv_tick.c:37:28:lv_tick_inc	0	static
-../Core/Src/lvgl-v9.6.0-lite/src/tick/lv_tick.c:45:10:lv_tick_get	0	static
-../Core/Src/lvgl-v9.6.0-lite/src/tick/lv_tick.c:66:10:lv_tick_elaps	8	static
-../Core/Src/lvgl-v9.6.0-lite/src/tick/lv_tick.c:71:10:lv_tick_diff	0	static
-../Core/Src/lvgl-v9.6.0-lite/src/tick/lv_tick.c:77:6:lv_delay_ms	32	static
-../Core/Src/lvgl-v9.6.0-lite/src/tick/lv_tick.c:95:6:lv_tick_set_cb	0	static
-../Core/Src/lvgl-v9.6.0-lite/src/tick/lv_tick.c:100:18:lv_tick_get_cb	0	static
-../Core/Src/lvgl-v9.6.0-lite/src/tick/lv_tick.c:105:6:lv_delay_set_cb	0	static

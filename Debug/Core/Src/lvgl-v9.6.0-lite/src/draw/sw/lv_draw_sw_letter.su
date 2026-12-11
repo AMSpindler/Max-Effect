@@ -1,3 +1,0 @@
-../Core/Src/lvgl-v9.6.0-lite/src/draw/sw/lv_draw_sw_letter.c:117:35:draw_letter_cb	176	static
-../Core/Src/lvgl-v9.6.0-lite/src/draw/sw/lv_draw_sw_letter.c:67:6:lv_draw_sw_letter	80	static
-../Core/Src/lvgl-v9.6.0-lite/src/draw/sw/lv_draw_sw_letter.c:95:6:lv_draw_sw_label	0	static

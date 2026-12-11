@@ -1,5 +1,0 @@
-../Core/Inc/FFT-implementation-in-C-reduced/algorithms/core/iterative_fft.c:21:6:optimized_bit_reversal	21
-../Core/Inc/FFT-implementation-in-C-reduced/algorithms/core/iterative_fft.c:57:6:iterative_fft_detailed	14
-../Core/Inc/FFT-implementation-in-C-reduced/algorithms/core/iterative_fft.c:101:6:visualize_memory_access	19
-../Core/Inc/FFT-implementation-in-C-reduced/algorithms/core/iterative_fft.c:144:6:simulate_cache_behavior	10
-../Core/Inc/FFT-implementation-in-C-reduced/algorithms/core/iterative_fft.c:178:6:analyze_iterative_performance	2

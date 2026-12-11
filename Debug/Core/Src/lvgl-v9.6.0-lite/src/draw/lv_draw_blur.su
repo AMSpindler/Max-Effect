@@ -1,3 +1,0 @@
-../Core/Src/lvgl-v9.6.0-lite/src/draw/lv_draw_blur.c:36:28:lv_draw_blur_dsc_init	8	static
-../Core/Src/lvgl-v9.6.0-lite/src/draw/lv_draw_blur.c:44:22:lv_draw_task_get_blur_dsc	0	static
-../Core/Src/lvgl-v9.6.0-lite/src/draw/lv_draw_blur.c:51:28:lv_draw_blur	16	static

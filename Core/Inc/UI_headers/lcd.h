@@ -11,9 +11,19 @@
 #include "main.h"
 #include "lvgl.h"
 
-#define TFT_WIDTH 240
-#define TFT_HEIGHT 280
-#define TFT_Y_OFFSET 20
+/* Landscape: the 240 x 280 panel is turned 90 degrees counterclockwise by
+ * the controller (MADCTL in TFT_Init). */
+#define TFT_WIDTH 280
+#define TFT_HEIGHT 240
+
+/* The panel's 280 visible lines sit 20 lines into the controller's 320.
+ * After the row/column exchange that offset applies to columns.  It is the
+ * same on both sides (320 - 280 = 40), so it is right for either direction. */
+#define TFT_X_OFFSET 20
+
+/* MADCTL: MY | MV = 90 degrees counterclockwise.  Use 0x60 (MX | MV) for
+ * 90 degrees clockwise. */
+#define TFT_MADCTL 0xA0
 
 void TFT_Init(void);
 void TFT_WriteCommand(uint8_t cmd);

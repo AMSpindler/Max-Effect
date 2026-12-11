@@ -44,7 +44,9 @@ _Min_Stack_Size = 0x400; /* required amount of stack */
 MEMORY
 {
   ITCMRAM (xrw)  : ORIGIN = 0x00000000, LENGTH = 64K
-  FLASH (rx)     : ORIGIN = 0x08000000, LENGTH = 512K
+  /* Last 16 KB of bank 1 (0x0807C000, sectors 62-63) hold the saved
+     presets (preset_storage.c), so the program stops before them. */
+  FLASH (rx)     : ORIGIN = 0x08000000, LENGTH = 496K
   FLASH2 (rx)    : ORIGIN = 0x08100000, LENGTH = 512K
   DTCMRAM1 (xrw) : ORIGIN = 0x20000000, LENGTH = 64K
   DTCMRAM2 (xrw) : ORIGIN = 0x20010000, LENGTH = 64K

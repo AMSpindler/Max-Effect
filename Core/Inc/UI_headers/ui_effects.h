@@ -25,6 +25,13 @@ typedef enum{
 void UI_Effect_Open(EffectMenu_t effect);
 void UI_Effect_Scroll(MenuDirection_t direction);
 bool UI_Effect_Enter(void);
+// Hold-to-go-back on the parameter screen. Leaves adjust mode first;
+// returns true when the screen should close (back to the Effects list).
+bool UI_Effect_Back(void);
+
+// Whammy target submenu (lives on the Effects screen)
+bool UI_Effects_HandleWhammyEnter(void);
+bool UI_Effects_HandleWhammyBack(void);   // true if the submenu was open (now closed)
 
 //Init effects menu
 void UI_Effects_Init(void);
@@ -56,7 +63,24 @@ void UI_Effects_SetLiveMode(void);
 bool UI_Effects_SetPresetMode(uint8_t slot);
 
 bool UI_Effects_IsPresetMode(void);
+
+// Manual-mode sound backup: stash before a preset takes over the live
+// chain, restore when returning to manual mode (bank off / editor closed).
+void UI_Effects_StashManual(void);
+void UI_Effects_RestoreManual(void);
+// Closing the lever-preset editor: stop the preview and bring back what was
+// playing before it (the manual sound, or the bank's current lever / silence)
+void UI_Effects_EndPreview(void);
 void UI_Effects_RefreshLive(void);
+
+// Read-only parameter info (same names/units/format as the editor)
+const char *UI_Effects_Name(effect e);
+uint8_t UI_Effects_ParamCount(effect e);
+const char *UI_Effects_ParamName(effect e, uint8_t index);
+void UI_Effects_FormatValue(
+    effect e, uint8_t index, float value, char *buf, uint32_t len);
+void UI_Effects_FormatParam(
+    effect e, uint8_t index, float value, char *buf, uint32_t len);
 
 
 #endif /* SRC_UI_EFFECTS_H_ */

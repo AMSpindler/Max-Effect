@@ -1,5 +1,0 @@
-../Core/Inc/FFT-implementation-in-C-reduced/optimizations/simd_fft.c:71:7:aligned_alloc_wrapper	16	static
-../Core/Inc/FFT-implementation-in-C-reduced/optimizations/simd_fft.c:83:6:aligned_free_wrapper	0	static
-../Core/Inc/FFT-implementation-in-C-reduced/optimizations/simd_fft.c:98:24:allocate_simd_complex	24	static
-../Core/Inc/FFT-implementation-in-C-reduced/optimizations/simd_fft.c:105:6:free_simd_complex	8	static
-../Core/Inc/FFT-implementation-in-C-reduced/optimizations/simd_fft.c:318:6:benchmark_simd_fft	8	static

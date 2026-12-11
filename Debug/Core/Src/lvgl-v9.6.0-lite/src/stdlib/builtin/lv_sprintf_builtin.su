@@ -1,8 +1,0 @@
-../Core/Src/lvgl-v9.6.0-lite/src/stdlib/builtin/lv_sprintf_builtin.c:127:20:_out_buffer	0	static
-../Core/Src/lvgl-v9.6.0-lite/src/stdlib/builtin/lv_sprintf_builtin.c:135:20:_out_null	0	static
-../Core/Src/lvgl-v9.6.0-lite/src/stdlib/builtin/lv_sprintf_builtin.c:190:15:_ntoa_format	48	static
-../Core/Src/lvgl-v9.6.0-lite/src/stdlib/builtin/lv_sprintf_builtin.c:244:15:_ntoa_long	112	static
-../Core/Src/lvgl-v9.6.0-lite/src/stdlib/builtin/lv_sprintf_builtin.c:269:15:_ntoa_long_long	128	static
-../Core/Src/lvgl-v9.6.0-lite/src/stdlib/builtin/lv_sprintf_builtin.c:543:12:lv_vsnprintf_inner	112	static
-../Core/Src/lvgl-v9.6.0-lite/src/stdlib/builtin/lv_sprintf_builtin.c:860:5:lv_snprintf	24	static
-../Core/Src/lvgl-v9.6.0-lite/src/stdlib/builtin/lv_sprintf_builtin.c:872:5:lv_vsnprintf	16	static

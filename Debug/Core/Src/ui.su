@@ -1,6 +1,0 @@
-../Core/Src/ui.c:57:6:UI_MainMenu_Init	64	static
-../Core/Src/ui.c:44:6:UI_Init	8	static
-../Core/Src/ui.c:164:6:UI_Menu_Scroll	0	static
-../Core/Src/ui.c:220:6:UI_SetScreen	8	static
-../Core/Src/ui.c:257:6:UI_Menu_Enter	16	static
-../Core/Src/ui.c:380:10:UI_GetScreen	0	static

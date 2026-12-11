@@ -3,6 +3,15 @@
  *
  *  Created on: Oct 12, 2026
  *      Author: ewan
+ *
+ * Rotary encoder (TIM2 in encoder mode) + push button (EXTI on ENC_SW).
+ *
+ * Button events:
+ *   - ENCODER_PRESSED     short press, sent when the button is released
+ *   - ENCODER_LONG_PRESS  sent once as soon as the button has been held for
+ *                         ENCODER_LONG_PRESS_MS; the following release is ignored
+ * Turning the knob while the button is down cancels the press (no event), so
+ * thumb pressure while spinning never triggers a click.
  */
 
 
@@ -14,15 +23,23 @@
 extern TIM_HandleTypeDef htim2;
 
 #define COUNTS_PER_DETENT 4
+#define DEBOUNCE_MS       35
+#define ROTATION_LOCK_MS  120
+
+typedef enum {
+    BTN_IDLE,       // released
+    BTN_PENDING,    // edge seen, waiting for the debounce time
+    BTN_DOWN,       // solidly pressed, timing short vs. long
+    BTN_SWALLOW     // event already sent / cancelled, wait for release
+} ButtonState_t;
 
 static uint32_t previous_count = 0;
 static int32_t accumulated_counts = 0;
 
 static volatile uint8_t button_irq = 0;
 
-static uint8_t button_pending = 0;
-static uint32_t button_irq_time = 0;
-static uint8_t button_held = 0;
+static ButtonState_t button_state = BTN_IDLE;
+static uint32_t button_time = 0;
 static uint32_t last_rotation_time = 0;
 
 void Encoder_Init(void)
@@ -34,8 +51,7 @@ void Encoder_Init(void)
 
     accumulated_counts = 0;
     button_irq = 0;
-    button_pending = 0;
-    button_held = 0;
+    button_state = BTN_IDLE;
     last_rotation_time = 0;
 }
 
@@ -44,11 +60,16 @@ void Encoder_ButtonIRQ(void)
     button_irq = 1;
 }
 
+static bool Encoder_ButtonReleased(void)
+{
+    return HAL_GPIO_ReadPin(ENC_SW_GPIO_Port, ENC_SW_Pin) == GPIO_PIN_SET;
+}
+
 EncoderEvent_t Encoder_GetEvent(void)
 {
     uint32_t now = HAL_GetTick();
 
-    // 1. Process TIM1 hardware encoder rotation
+    // 1. Process hardware encoder rotation
     uint16_t current_count =
         (uint16_t)__HAL_TIM_GET_COUNTER(&htim2);
 
@@ -84,42 +105,54 @@ EncoderEvent_t Encoder_GetEvent(void)
         rot_event = ENCODER_CCW;
     }
 
-    // 2. Handle push-button with rotation-lockout & continuous debounce
-    // If the encoder was turned recently (within 120 ms), suppress button clicks caused
-    // by mechanical shaft wobble or downward thumb pressure while spinning fast.
-    bool rotating = (now - last_rotation_time < 120);
+    // 2. Push button state machine
+    // If the encoder was turned recently, suppress clicks caused by shaft
+    // wobble or downward thumb pressure while spinning fast.
+    bool rotating = (now - last_rotation_time < ROTATION_LOCK_MS);
+    bool irq = button_irq;
+    button_irq = 0;
 
-    if(button_irq)
+    switch (button_state)
     {
-        button_irq = 0;
-        if(!button_held && !rotating)
-        {
-            button_irq_time = now;
-            button_pending = 1;
-        }
-    }
+        case BTN_IDLE:
+            if (irq && !rotating)
+            {
+                button_time = now;
+                button_state = BTN_PENDING;
+            }
+            break;
 
-    // If button was pending but released before debounce time, or if rotation occurred, cancel it
-    if(button_pending)
-    {
-        if(rotating || HAL_GPIO_ReadPin(ENC_SW_GPIO_Port, ENC_SW_Pin) == GPIO_PIN_SET)
-        {
-            button_pending = 0;
-        }
-        else if(now - button_irq_time >= 35) // Must stay solidly pressed for 35 ms
-        {
-            button_pending = 0;
-            button_held = 1;
-            return ENCODER_PRESSED;
-        }
-    }
+        case BTN_PENDING:
+            if (rotating || Encoder_ButtonReleased())
+                button_state = Encoder_ButtonReleased() ? BTN_IDLE : BTN_SWALLOW;
+            else if (now - button_time >= DEBOUNCE_MS)
+            {
+                button_time = now;          // start of the solid press
+                button_state = BTN_DOWN;
+            }
+            break;
 
-    // Re-arm once the button is released
-    if(button_held &&
-       HAL_GPIO_ReadPin(ENC_SW_GPIO_Port,
-                       ENC_SW_Pin) == GPIO_PIN_SET)
-    {
-        button_held = 0;
+        case BTN_DOWN:
+            if (rotating)
+            {
+                button_state = BTN_SWALLOW; // turned while held: cancel
+            }
+            else if (Encoder_ButtonReleased())
+            {
+                button_state = BTN_IDLE;
+                return ENCODER_PRESSED;
+            }
+            else if (now - button_time >= ENCODER_LONG_PRESS_MS)
+            {
+                button_state = BTN_SWALLOW;
+                return ENCODER_LONG_PRESS;
+            }
+            break;
+
+        case BTN_SWALLOW:
+            if (Encoder_ButtonReleased())
+                button_state = BTN_IDLE;
+            break;
     }
 
     return rot_event;

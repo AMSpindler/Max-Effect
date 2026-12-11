@@ -427,8 +427,6 @@ static inline float lfo_step_X(struct lfo_slow *s, enum lfo_type type)
 #define REVERB_FIXEDGAIN  0.015f /* stock Freeverb value for 8 combs */
 #define REVERB_SCALEWET   1.5f
 #define REVERB_MOD_DEPTH  6.0f   /* +-6 samples comb read modulation */
-#define REVERB_DRY        0.80f  /* dry level in the output mix  (tune by ear) */
-#define REVERB_WET        0.50f  /* wet level in the output mix  (tune by ear) */
 #define REVERB_MAX_G      0.98f  /* feedback must stay < 1 for stability       */
 
 /* Delay / echo --------------------------------------------------------- */

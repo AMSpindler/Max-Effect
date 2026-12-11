@@ -25,9 +25,11 @@ typedef struct {
 static const whammy_map_t whammy_map[] = {
     { E_WAH,        0,   0.0f, 100.0f, false },   /* pedal position            */
     { E_DISTORTION, 0,   0.0f,  60.0f, false },   /* boost, dB                 */
-    { E_REVERB,     0,   0.70f, 0.98f, false },   /* feedback gain/room size   */
+    { E_REVERB,     1,   0.10f, 0.50f, false },   /* damping: bright <-> dark tail
+                                                     (same range as the Damp menu) */
     { E_DELAY,      5,   0.0f,  1.0f,  false },   /* WowFlut/tremeloe          */
-    { E_PITCH,      0,  -1.0f,   1.0f, false },   /* octave shift, continuous  */
+    { E_PITCH,      0,  -0.25f,  0.25f, false },  /* octave shift, continuous:
+                                                     +-3 semitones (1.5 whole tones) */
 };
 #define WHAMMY_MAP_N  (sizeof whammy_map / sizeof whammy_map[0])
 
@@ -45,11 +47,31 @@ static effect w_last_target = (effect)-1;
 static bool  w_armed;               /* bar has caught the parameter            */
 static int   w_side;                /* which side of the parameter the bar was on, -1/+1 */
 
+#define WHAMMY_REST_HALF 3000.0f       /* half of the old 26000..32000 window */
+static uint16_t w_rest = 29000u;       /* rest reading, measured in whammy_start() */
+
 bool whammy_start(void)
 {
     if (HAL_ADCEx_Calibration_Start(&hadc1, ADC_CALIB_OFFSET_LINEARITY, ADC_SINGLE_ENDED) != HAL_OK)
         return false;
-    return HAL_ADC_Start_DMA(&hadc1, (uint32_t *)adc_buf, WHAMMY_DMA_LEN) == HAL_OK;
+    if (HAL_ADC_Start_DMA(&hadc1, (uint32_t *)adc_buf, WHAMMY_DMA_LEN) != HAL_OK)
+        return false;
+
+    /* Measure the bar at rest: this becomes the centre of the rest window */
+    HAL_Delay(20);
+    uint32_t total = 0;
+    for (unsigned k = 0; k < 16; k++) {
+#if defined(__DCACHE_PRESENT) && (__DCACHE_PRESENT == 1U)
+        SCB_InvalidateDCache_by_Addr((uint32_t *)adc_buf, (int32_t)sizeof adc_buf);
+#endif
+        uint32_t sum = 0;
+        for (unsigned i = 0; i < WHAMMY_DMA_LEN; i++)
+            sum += *(volatile uint16_t *)&adc_buf[i];
+        total += sum / WHAMMY_DMA_LEN;
+        HAL_Delay(1);
+    }
+    w_rest = (uint16_t)(total / 16);
+    return true;
 }
 
 void whammy_set_target(effect e)
@@ -113,8 +135,8 @@ void whammy_update(effect_pair *chain, uint8_t chain_length)
     float lo = (float)w_lo, hi = (float)w_hi;
     float span = hi - lo;
     if (span < 1.0f) return;                       /* not calibrated */
-    float center_lo = 26000.0f;
-    float center_hi = 32000.0f;
+    float center_lo = (float)w_rest - WHAMMY_REST_HALF;
+    float center_hi = (float)w_rest + WHAMMY_REST_HALF;
 
     if (lo >= center_lo || hi <= center_hi)
         return;

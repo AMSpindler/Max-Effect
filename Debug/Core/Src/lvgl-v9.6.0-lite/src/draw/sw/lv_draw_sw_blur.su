@@ -1,2 +1,0 @@
-../Core/Src/lvgl-v9.6.0-lite/src/draw/sw/lv_draw_sw_blur.c:398:13:blur_2_bytes_init	28	static
-../Core/Src/lvgl-v9.6.0-lite/src/draw/sw/lv_draw_sw_blur.c:56:6:lv_draw_sw_blur	168	static

@@ -1,6 +1,0 @@
-../Core/Src/lvgl-v9.6.0-lite/src/layouts/lv_layout.c:40:6:lv_layout_init	1
-../Core/Src/lvgl-v9.6.0-lite/src/layouts/lv_layout.c:54:6:lv_layout_deinit	1
-../Core/Src/lvgl-v9.6.0-lite/src/layouts/lv_layout.c:59:10:lv_layout_create	1
-../Core/Src/lvgl-v9.6.0-lite/src/layouts/lv_layout.c:70:10:lv_layout_register	2
-../Core/Src/lvgl-v9.6.0-lite/src/layouts/lv_layout.c:79:6:lv_layout_get_min_size	4
-../Core/Src/lvgl-v9.6.0-lite/src/layouts/lv_layout.c:93:6:lv_layout_apply	3

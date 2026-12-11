@@ -72,9 +72,9 @@ void TFT_Init(void)
     uint8_t color_mode = 0x55;
     TFT_WriteData(&color_mode, 1);
 
-    // Memory access control (RGB color order)
+    // Memory access control: orientation (see TFT_MADCTL), RGB color order
     TFT_WriteCommand(0x36);
-    uint8_t madctl = 0x00;
+    uint8_t madctl = TFT_MADCTL;
     TFT_WriteData(&madctl, 1);
 
     // Display inversion ON
@@ -94,7 +94,10 @@ void TFT_SetWindow(uint16_t x0, uint16_t y0,
 {
     uint8_t data[4];
 
-    // Column addresses
+    // Column addresses (account for panel offset)
+    x0 += TFT_X_OFFSET;
+    x1 += TFT_X_OFFSET;
+
     TFT_WriteCommand(0x2A);
 
     data[0] = x0 >> 8;
@@ -104,10 +107,7 @@ void TFT_SetWindow(uint16_t x0, uint16_t y0,
 
     TFT_WriteData(data, 4);
 
-    // Row addresses (account for panel offset)
-    y0 += TFT_Y_OFFSET;
-    y1 += TFT_Y_OFFSET;
-
+    // Row addresses
     TFT_WriteCommand(0x2B);
 
     data[0] = y0 >> 8;
@@ -138,7 +138,7 @@ void TFT_FillScreen(uint16_t color)
     TFT_SELECT();
     TFT_DC_DATA();
 
-    // Send 240 * 280 pixels in chunks
+    // Send TFT_WIDTH * TFT_HEIGHT pixels in chunks
     uint32_t pixels = TFT_WIDTH * TFT_HEIGHT;
 
     while (pixels > 0)

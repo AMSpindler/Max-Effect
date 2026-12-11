@@ -1,7 +1,0 @@
-../Core/Src/lcd.c:31:6:TFT_WriteCommand	1
-../Core/Src/lcd.c:42:6:TFT_WriteData	1
-../Core/Src/lcd.c:53:6:TFT_Init	1
-../Core/Src/lcd.c:92:6:TFT_SetWindow	1
-../Core/Src/lcd.c:158:13:my_flush_cb	4
-../Core/Src/lcd.c:125:6:TFT_FillScreen	3
-../Core/Src/lcd.c:204:6:LCD_LVGL_Init	1

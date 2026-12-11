@@ -1,7 +1,0 @@
-../Core/Src/lvgl-v9.6.0-lite/src/draw/sw/lv_draw_sw.c:223:16:evaluate	9
-../Core/Src/lvgl-v9.6.0-lite/src/draw/sw/lv_draw_sw.c:265:16:dispatch	16
-../Core/Src/lvgl-v9.6.0-lite/src/draw/sw/lv_draw_sw.c:74:6:lv_draw_sw_init	1
-../Core/Src/lvgl-v9.6.0-lite/src/draw/sw/lv_draw_sw.c:130:6:lv_draw_sw_deinit	1
-../Core/Src/lvgl-v9.6.0-lite/src/draw/sw/lv_draw_sw.c:166:6:lv_draw_sw_register_blend_handler	5
-../Core/Src/lvgl-v9.6.0-lite/src/draw/sw/lv_draw_sw.c:191:6:lv_draw_sw_unregister_blend_handler	4
-../Core/Src/lvgl-v9.6.0-lite/src/draw/sw/lv_draw_sw.c:206:28:lv_draw_sw_get_blend_handler	4

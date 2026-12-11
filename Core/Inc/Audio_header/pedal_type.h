@@ -11,9 +11,12 @@ Contains effect types, parameters, and preset definitions
 #include <stdbool.h>
 
 #define NUM_EFFECTS 5 /*Number of effects supported by the pedal*/
-#define NUM_PRESET_BANKS 4 //4 preset banks
+#define NUM_PRESET_BANKS 4 //4 user (editable) preset banks
+#define FACTORY_BANK NUM_PRESET_BANKS // read-only bank of preconfigured presets
+#define NUM_BANKS (NUM_PRESET_BANKS + 1) // user banks + factory bank
 #define NUM_LEVER_INPUTS 6
-#define NUM_PRESETS (NUM_PRESET_BANKS * NUM_LEVER_INPUTS)
+#define NUM_PRESETS (NUM_BANKS * NUM_LEVER_INPUTS)
+#define PITCH_MAX_OCT 1.0f /* pitch shift range: +-1 octave (DSP, menu, storage) */
 /*Audio effects supported by the pedal*/
 typedef enum{
    E_BYPASS,
@@ -50,8 +53,8 @@ Distortion effect parameters
 Reverb effect Parameters
    float room(size)/feedback gain; // 0.7 - 0.98
    float damp/decay;  // 0.1 - 0.5
-   float mix/tone dry; // 0.7 - 0.9
-   float mix/tone wet; // 0.5 - 1
+   float mix; // 0.0 - 1.0 (0 = all dry, 1 = all wet)
+   float gain; // 0.0 - 60.0 dB (output level)
 
 "EchoKing" for Cleveland Music Co. Hothouse DIY DSP Platform
 Simplified and converted to C
@@ -66,13 +69,13 @@ Delay effect parameters (echo)
    Mode; //ENUM(Normal SOS) using Normal
 
 Shift effect parameters
-   float octave/shift; // -2.0 - 2.0
+   float octave/shift; // -1.0 - 1.0 (PITCH_MAX_OCT)
    float feedback/decay/intensity; // 0.0 - 0.9
 
 Wah effect parameters
    float frequencyset/postion; // 0-100
-   float dry(tone mixing)f; // .1 - .4
-   float wet(tone mixing)f; // .6 - 1.0
+   float mix; // 0.0 - 1.0 (0 = all dry, 1 = all wah)
+   float gain; // 0.0 - 60.0 dB (output level)
 */
 
 

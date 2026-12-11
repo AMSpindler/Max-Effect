@@ -1,2 +1,0 @@
-../Core/Src/lvgl-v9.6.0-lite/src/draw/sw/lv_draw_sw_box_shadow.c:674:35:shadow_blur_corner	80	static
-../Core/Src/lvgl-v9.6.0-lite/src/draw/sw/lv_draw_sw_box_shadow.c:53:6:lv_draw_sw_box_shadow	280	static

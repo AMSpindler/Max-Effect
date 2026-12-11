@@ -1,8 +1,0 @@
-../Core/Inc/FFT-implementation-in-C-reduced/optimizations/fixed_point_fft.c:95:22:generate_twiddle_table_q15	48	static
-../Core/Inc/FFT-implementation-in-C-reduced/optimizations/fixed_point_fft.c:109:6:free_twiddle_table_q15	8	static
-../Core/Inc/FFT-implementation-in-C-reduced/optimizations/fixed_point_fft.c:115:6:bit_reversal_q15	12	static
-../Core/Inc/FFT-implementation-in-C-reduced/optimizations/fixed_point_fft.c:135:6:fft_radix2_q15	88	static
-../Core/Inc/FFT-implementation-in-C-reduced/optimizations/fixed_point_fft.c:187:6:ifft_radix2_q15	24	static
-../Core/Inc/FFT-implementation-in-C-reduced/optimizations/fixed_point_fft.c:216:5:normalize_block	8	static
-../Core/Inc/FFT-implementation-in-C-reduced/optimizations/fixed_point_fft.c:245:6:test_fixed_point_fft	48	static
-../Core/Inc/FFT-implementation-in-C-reduced/optimizations/fixed_point_fft.c:301:6:demonstrate_overflow_handling	24	static

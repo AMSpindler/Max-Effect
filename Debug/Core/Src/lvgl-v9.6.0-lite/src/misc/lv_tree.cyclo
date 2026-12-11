@@ -1,5 +1,0 @@
-../Core/Src/lvgl-v9.6.0-lite/src/misc/lv_tree.c:111:13:_lv_tree_node_destructor_cb	4
-../Core/Src/lvgl-v9.6.0-lite/src/misc/lv_tree.c:44:13:_lv_tree_node_construct	9
-../Core/Src/lvgl-v9.6.0-lite/src/misc/lv_tree.c:102:18:lv_tree_node_create	13
-../Core/Src/lvgl-v9.6.0-lite/src/misc/lv_tree.c:139:6:lv_tree_walk	17
-../Core/Src/lvgl-v9.6.0-lite/src/misc/lv_tree.c:123:6:lv_tree_node_delete	9
